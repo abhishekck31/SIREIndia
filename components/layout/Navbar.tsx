@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
-    { name: "Home", href: "/" },
-    { name: "About", href: "/about" },
-    { name: "Farmlands", href: "/farmlands" },
+    { name: "Managed Farmlands", href: "/farmlands" },
+    { name: "Sandalwood", href: "/sandalwood-reserves" },
     { name: "Coffee Estates", href: "/coffee-estates" },
-    { name: "Why Invest", href: "/#why-invest" }, // Anchor link
-    { name: "Contact", href: "/contact" },
+    { name: "The Science", href: "/science" },
+    { name: "Transparency", href: "/transparency" },
+    { name: "Journal", href: "/journal" },
 ];
 
 export function Navbar() {
@@ -38,18 +38,18 @@ export function Navbar() {
             <div
                 className={cn(
                     "mx-auto transition-all duration-500 rounded-b-2xl md:rounded-b-[2rem] px-6 md:px-10",
-                    // DEFAULT STATE (Top of Hero): Frosted Light Steel tint
-                    "bg-background/80 backdrop-blur-md border border-white/20 shadow-sm",
-                    // SCROLLED STATE: Slightly more defined
+                    // DEFAULT STATE: Light frosted background + BLACK BORDER for visibility
+                    "bg-background/95 backdrop-blur-md border border-black shadow-sm",
+                    // SCROLLED STATE: slightly more compact
                     scrolled
-                        ? "py-3 max-w-[95%] mt-2 shadow-md bg-background/90"
-                        : "py-4 max-w-7xl mt-0"
+                        ? "py-2 max-w-[95%] mt-2 shadow-md border-black"
+                        : "py-3 max-w-7xl mt-0"
                 )}
             >
                 <div className="flex items-center justify-between">
                     {/* Logo */}
                     <Link href="/" className="z-50">
-                        <div className="relative h-12 w-auto aspect-[3/1]">
+                        <div className="relative h-10 w-auto aspect-[3/1]">
                             <Image
                                 src="/SIRELOGO.JPG"
                                 alt="SIRE India Logo"
@@ -61,13 +61,13 @@ export function Navbar() {
                     </Link>
 
                     {/* Desktop Navigation */}
-                    <nav className="hidden md:flex items-center gap-10">
+                    <nav className="hidden md:flex items-center gap-8">
                         {navLinks.map((link) => (
                             <Link
                                 key={link.name}
                                 href={link.href}
                                 className={cn(
-                                    "text-sm font-medium tracking-wide uppercase transition-all duration-300 hover:text-primary relative group",
+                                    "text-sm font-medium tracking-wide uppercase transition-all duration-300 relative group",
                                     // Text Color: Dark Charcoal (Foreground)
                                     "text-foreground/80 hover:text-foreground"
                                 )}
@@ -77,16 +77,15 @@ export function Navbar() {
                                 <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full" />
                             </Link>
                         ))}
-                        {/* CTA Button: Brand Orange Background, White Text */}
+                        {/* CTA Button: Brand Orange Background, White Text, Premium Capsule */}
                         <Button
                             href="/contact"
-                            size="md"
                             className={cn(
-                                "rounded-full px-6 font-medium tracking-wide transition-all shadow-md hover:shadow-xl",
-                                "bg-primary text-primary-foreground hover:bg-primary/90 hover:scale-105"
+                                "rounded-full px-6 h-9 font-semibold tracking-wide transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5",
+                                "bg-primary text-primary-foreground hover:bg-primary/95 text-xs"
                             )}
                         >
-                            Enquire Now
+                            Book Site Visit
                         </Button>
                     </nav>
 
@@ -126,7 +125,7 @@ export function Navbar() {
                         className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full px-12"
                         onClick={() => setIsOpen(false)}
                     >
-                        Enquire Now
+                        Book Site Visit
                     </Button>
                 </nav>
             </div>

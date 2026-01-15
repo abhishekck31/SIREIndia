@@ -1,129 +1,130 @@
+"use client";
+
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { SectionHeading } from "@/components/common/SectionHeading";
 import { SectionWrapper } from "@/components/layout/SectionWrapper";
-import { CTASection } from "@/components/sections/CTASection";
-import { Check, ShieldCheck, Sprout, Tractor } from "lucide-react";
-import { LegalTransparency } from "@/components/sections/LegalTransparency";
+import { SectionHeading } from "@/components/common/SectionHeading";
+import { Button } from "@/components/ui/button";
+import { Sprout, Shovel, Users, Smile, Check, X, Wifi, Shield, Salad, Warehouse, Tractor } from "lucide-react";
+import { motion } from "framer-motion";
+
+// Timeline Step
+const Step = ({ number, title, sub, icon: Icon }: { number: string, title: string, sub: string, icon: any }) => (
+    <div className="relative flex-1 text-center px-4">
+        <div className="mx-auto w-16 h-16 bg-green-100 text-green-700 rounded-full flex items-center justify-center text-xl font-bold mb-6 border-4 border-white shadow-lg relative z-10">
+            <Icon className="h-7 w-7" />
+        </div>
+        <h3 className="text-xl font-bold text-foreground mb-2">{title}</h3>
+        <p className="text-muted-foreground text-sm">{sub}</p>
+    </div>
+);
+
+// Comparison Row
+const CompareRow = ({ feature, self, us }: { feature: string, self: string, us: string }) => (
+    <div className="grid grid-cols-3 border-b border-slate-100 py-6 hover:bg-slate-50 transition-colors px-6">
+        <div className="font-bold text-slate-700">{feature}</div>
+        <div className="text-red-500 flex items-center gap-2 text-sm font-medium">
+            <X className="h-4 w-4 shrink-0" /> {self}
+        </div>
+        <div className="text-green-600 flex items-center gap-2 text-sm font-bold">
+            <Check className="h-4 w-4 shrink-0" /> {us}
+        </div>
+    </div>
+);
 
 export default function FarmlandsPage() {
     return (
-        <main className="min-h-screen bg-background text-slate-800">
+        <main className="min-h-screen bg-white">
             <Navbar />
 
-            {/* Hero */}
-            <div className="relative pt-32 pb-24 bg-primary overflow-hidden">
-                <div className="absolute inset-0 opacity-30 bg-[url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2832&auto=format&fit=crop')] bg-cover bg-center" />
-                <div className="absolute inset-0 bg-gradient-to-b from-primary/90 via-primary/50 to-primary/90" />
+            {/* --- HERO SECTION --- */}
+            <section className="relative h-[85vh] flex items-center justify-center overflow-hidden bg-green-950">
+                {/* Background Placeholder */}
+                <div className="absolute inset-0 z-0 bg-green-900/60" />
 
-                <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-7xl text-center relative z-10">
-                    <h1 className="text-4xl md:text-5xl lg:text-7xl font-bold font-heading text-white mb-8">
-                        Managed Farmlands <br /> <span className="text-accent italic">&</span> Sandalwood Reserves
-                    </h1>
-                    <p className="text-xl text-white/90 max-w-3xl mx-auto font-light leading-relaxed">
-                        Secure, high-value <span className="text-accent">agricultural asset management in India</span>.
-                        Designed for biological compounding and intergenerational wealth.
-                    </p>
+                <div className="container relative z-10 px-4 md:px-6 text-center text-white">
+                    <motion.div
+                        initial={{ opacity: 0, y: 30 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8 }}
+                    >
+                        <span className="inline-block py-1 px-3 rounded-full bg-green-400/20 border border-green-400/30 text-green-300 text-sm font-semibold tracking-wider uppercase mb-6">
+                            Managed Ownership Model
+                        </span>
+                        <h1 className="text-5xl md:text-7xl font-bold font-heading tracking-tight mb-8">
+                            The Joy of Farming.<br />
+                            <span className="text-green-400">The Ease of Ownership.</span>
+                        </h1>
+                        <p className="text-xl md:text-2xl text-green-100 max-w-2xl mx-auto font-light leading-relaxed mb-12">
+                            Own a productive farm without lifting a shovel. We handle the soil, the seeds, and the security. You simply harvest the peace of mind.
+                        </p>
+                        <Button className="rounded-full bg-green-600 hover:bg-green-700 text-white px-10 py-8 text-xl shadow-xl">
+                            Find Your Plot
+                        </Button>
+                    </motion.div>
                 </div>
-            </div>
+            </section>
 
-            {/* Managed Farmlands Section (Emotional Hook) */}
-            <div id="managed" className="bg-white">
-                <SectionWrapper>
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
-                        <div className="order-2 lg:order-1">
-                            <SectionHeading
-                                title="Your Private Sanctuary"
-                                subtitle="Professionally Managed. 100% Hassle-Free."
-                                className="mb-8"
-                            />
-                            <div className="space-y-6 text-slate-700 text-lg leading-relaxed font-light mb-10">
-                                <p>
-                                    Imagine owning a productive farm without the toil. Our <strong>Managed Farmland near Bangalore</strong> and Hyderabad offers you the "Weekend Farmer" lifestyle. You own the land, the trees, and the retreat; we handle the soil, the security, and the science.
-                                </p>
-                                <p>
-                                    This is <strong>green real estate</strong> evolved. A gated community where like-minded investors co-exist with nature, enjoying clear titles, 24/7 security, and the pride of ownership.
-                                </p>
-                            </div>
+            {/* --- HOW IT WORKS (Timeline) --- */}
+            <SectionWrapper className="bg-slate-50">
+                <SectionHeading
+                    centered
+                    title="The 'Co-Farmer' Experience"
+                    subtitle="From registration to harvest, our managed model ensures your asset protects itself and grows comfortably."
+                />
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                                <div className="flex items-start gap-4">
-                                    <div className="h-10 w-10 rounded-full bg-accent/10 flex items-center justify-center text-accent shrink-0 mt-1">
-                                        <Tractor className="h-5 w-5" />
-                                    </div>
-                                    <div>
-                                        <h4 className="font-heading font-bold text-lg text-primary mb-1">Co-Farmer Model</h4>
-                                        <p className="text-sm text-slate-600 font-light">Community-driven farming with shared resources.</p>
-                                    </div>
-                                </div>
-                                <div className="flex items-start gap-4">
-                                    <div className="h-10 w-10 rounded-full bg-accent/10 flex items-center justify-center text-accent shrink-0 mt-1">
-                                        <ShieldCheck className="h-5 w-5" />
-                                    </div>
-                                    <div>
-                                        <h4 className="font-heading font-bold text-lg text-primary mb-1">Clear Title Farmland</h4>
-                                        <p className="text-sm text-slate-600 font-light">100% legally verified ownership records.</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="order-1 lg:order-2 relative h-[600px] w-full bg-slate-100 rounded-none overflow-hidden">
-                            <div
-                                className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1605000797499-95a053545e58?q=80&w=2942&auto=format&fit=crop')] bg-cover bg-center hover:scale-105 transition-transform duration-1000"
-                            />
-                        </div>
+                <div className="relative mt-20">
+                    <div className="hidden md:block absolute top-8 left-10 right-10 h-1 bg-gradient-to-r from-green-200 via-green-400 to-green-200 rounded-full -z-0" />
+
+                    <div className="flex flex-col md:flex-row gap-12 md:gap-4 relative z-10">
+                        <Step number="01" title="Selection" sub="Choose your plot based on soil type & view." icon={Users} />
+                        <Step number="02" title="Development" sub="We install fencing, drip irrigation & saplings." icon={Tractor} />
+                        <Step number="03" title="Maintenance" sub="Our agronomists track health & nutrition daily." icon={Sprout} />
+                        <Step number="04" title="Enjoyment" sub="Visit your farmhouse, stay, and harvest." icon={Smile} />
                     </div>
-                </SectionWrapper>
-            </div>
+                </div>
+            </SectionWrapper>
 
-            {/* Sandalwood Section (Investment Logic) */}
-            <div id="sandalwood" className="bg-background py-20">
-                <SectionWrapper>
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
-                        <div className="relative h-[600px] w-full bg-slate-100 rounded-none overflow-hidden">
-                            <div
-                                className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1542601906990-24d4c16419d9?q=80&w=2874&auto=format&fit=crop')] bg-cover bg-center hover:scale-105 transition-transform duration-1000"
-                            />
-                        </div>
-                        <div>
-                            <SectionHeading
-                                title="Plant a Legacy"
-                                subtitle="Sandalwood Plantation Investment"
-                                className="mb-8"
-                            />
-                            <div className="space-y-6 text-slate-700 text-lg leading-relaxed font-light mb-10">
-                                <p>
-                                    Sandalwood is often called "Green Gold" for a reason. usage. It is an asset that biological compounds irrespective of market volatility. We offer <strong>government approved sandalwood projects</strong> designed for security and growth.
-                                </p>
-                                <p>
-                                    This is not a get-rich-quick scheme. It is an <strong>intergenerational wealth asset</strong>. From <strong>legal sandalwood cultivation</strong> permits to precision irrigation, we manage the entire lifecycle of the tree, ensuring maximum heartwood yield over 12-15 years.
-                                </p>
-                            </div>
-
-                            <div className="bg-white p-8 border border-primary/10 hover:border-accent/50 transition-colors">
-                                <h4 className="font-heading font-bold text-xl text-primary mb-4">Investment Highlights</h4>
-                                <ul className="space-y-4">
-                                    {[
-                                        "High global demand vs. limited supply",
-                                        "Tax-efficient agricultural income",
-                                        "Full plantation insurance coverage",
-                                        "Scientific soil management"
-                                    ].map((item, i) => (
-                                        <li key={i} className="flex items-center gap-3 text-slate-700 font-light">
-                                            <Check className="h-5 w-5 text-accent" />
-                                            <span>{item}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        </div>
+            {/* --- COMPARISON TABLE --- */}
+            <SectionWrapper className="bg-white">
+                <div className="max-w-5xl mx-auto border border-slate-200 rounded-2xl shadow-xl overflow-hidden">
+                    <div className="grid grid-cols-3 bg-slate-900 text-white p-6 text-lg font-bold">
+                        <div>Aspect</div>
+                        <div className="text-red-300">Buying Land Yourself</div>
+                        <div className="text-green-300">Managed Farmland</div>
                     </div>
-                </SectionWrapper>
-            </div>
 
-            <LegalTransparency />
+                    <div className="bg-white">
+                        <CompareRow feature="Land Security" self="High encroachment risk" us="24/7 Gated & Guarded" />
+                        <CompareRow feature="Legal Due Diligence" self="Complex & risky" us="Clear Titles & Verified" />
+                        <CompareRow feature="Maintenance Effort" self="Daily manual labor" us="Zero effort (Professional Team)" />
+                        <CompareRow feature="Amenities" self="None (Build yourself)" us="Clubhouse, Wi-Fi, Roads" />
+                        <CompareRow feature="Community" self="Isolated" us="Like-minded Network" />
+                    </div>
+                </div>
+            </SectionWrapper>
 
-            <CTASection />
+            {/* --- AMENITIES GRID --- */}
+            <SectionWrapper className="bg-green-50/50">
+                <SectionHeading title="Sanctuary Amenities" subtitle="A retreat designed for modern comfort amidst nature." centered />
+
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-5xl mx-auto mt-8">
+                    {[
+                        { icon: Shield, label: "Gated Security" },
+                        { icon: Warehouse, label: "Clubhouse Access" },
+                        { icon: Wifi, label: "Wi-Fi Zones" },
+                        { icon: Salad, label: "Organic Veggie Basket" },
+                        { icon: Tractor, label: "Farm Equipment" },
+                        { icon: Sprout, label: "Nursery Support" },
+                    ].map((item, i) => (
+                        <div key={i} className="bg-white p-6 rounded-xl shadow-sm border border-green-100 flex flex-col items-center justify-center gap-4 hover:-translate-y-1 transition-transform">
+                            <item.icon className="h-8 w-8 text-green-600" />
+                            <span className="font-bold text-slate-700">{item.label}</span>
+                        </div>
+                    ))}
+                </div>
+            </SectionWrapper>
+
             <Footer />
         </main>
     );

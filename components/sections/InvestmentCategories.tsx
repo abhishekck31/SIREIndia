@@ -11,7 +11,7 @@ const categories = [
         description: "The tree that grows wealth. Professionally managed sandalwood plantations designed for biological compounding and intergenerational value.",
         icon: Trees,
         image: "https://images.unsplash.com/photo-1542601906990-24d4c16419d9?q=80&w=2874&auto=format&fit=crop",
-        href: "/farmlands#sandalwood",
+        href: "/sandalwood-reserves",
         color: "bg-primary"
     },
     {
@@ -20,7 +20,7 @@ const categories = [
         description: "The 'Weekend Farmer' experience without the toil. Own fertile land within a gated community, fully secured and cultivated by our experts.",
         icon: Tractor,
         image: "https://images.unsplash.com/photo-1605000797499-95a053545e58?q=80&w=2942&auto=format&fit=crop",
-        href: "/farmlands#managed",
+        href: "/farmlands",
         color: "bg-secondary"
     },
     {

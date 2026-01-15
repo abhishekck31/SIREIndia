@@ -7,31 +7,34 @@ import { LegalTransparency } from "@/components/sections/LegalTransparency";
 import { DashboardPreview } from "@/components/sections/DashboardPreview";
 import { CTASection } from "@/components/sections/CTASection";
 import { PlayCircle, Leaf, Map, Sprout } from "lucide-react";
+import { ProblemSolution } from "@/components/sections/ProblemSolution";
+import { TrustBar } from "@/components/sections/TrustBar";
 
 export default function Home() {
   const heroContent = {
     title: (
       <>
-        Grow Your <br />
+        Own a Legacy. <br />
+        Managed by Experts. <br />
         <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-orange-400 italic font-serif">
-          Legacy
+          Enjoyed by You.
         </span>
       </>
     ),
     subtitle:
-      "Own professionally managed sandalwood plantations and coffee estates. Sustainable wealth, secured by land.",
+      "Premium Managed Farmlands, Sandalwood Reserves, and Heritage Coffee Estates. Build wealth that breathes.",
     actions: [
       {
-        text: "Explore Collections",
-        href: "/farmlands",
+        text: "Request Private Brochure",
+        href: "/contact",
         variant: "default" as const,
-        className: "rounded-full px-8",
+        className: "rounded-full px-8 py-6 text-lg",
       },
       {
-        text: "Our Vision",
-        href: "/about",
+        text: "Explore the Collections",
+        href: "/farmlands",
         variant: "outline" as const,
-        className: "rounded-full px-8",
+        className: "rounded-full px-8 py-6 text-lg",
         icon: <PlayCircle className="h-5 w-5" />,
       },
     ],
@@ -63,6 +66,12 @@ export default function Home() {
     <main className="min-h-screen bg-background">
       <Navbar />
       <HeroSection {...heroContent} />
+
+      {/* Trust & Authority */}
+      <TrustBar />
+
+      {/* Problem / Solution Hook */}
+      <ProblemSolution />
 
       {/* 1. The Collections (Emotional Hook) */}
       <InvestmentCategories />

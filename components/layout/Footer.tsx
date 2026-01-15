@@ -3,30 +3,42 @@ import { MapPin, Phone, Mail } from "lucide-react";
 
 export function Footer() {
     return (
-        <footer className="bg-foreground text-white pt-20 pb-10 border-t border-white/10">
+        <footer className="bg-slate-900 text-white pt-20 pb-10 border-t border-white/10">
             <div className="container mx-auto px-4 md:px-6 lg:px-8 max-w-7xl">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
-                    {/* Company Info */}
-                    <div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12 mb-16">
+                    {/* Company Info & Social Proof */}
+                    <div className="lg:col-span-2">
                         <h3 className="text-2xl font-bold font-heading mb-6 text-white">SIRE India</h3>
-                        <p className="text-white/80 text-sm leading-relaxed mb-6">
+                        <p className="text-slate-400 text-sm leading-relaxed mb-8 max-w-sm">
                             Redefining agricultural investment through managed farmlands, sandalwood plantations, and premium coffee estates. Secure your legacy with sustainable assets.
                         </p>
+
+                        {/* Social Proof Counters */}
+                        <div className="flex gap-8 border-t border-white/10 pt-6">
+                            <div>
+                                <span className="block text-3xl font-bold text-primary">500+</span>
+                                <span className="text-xs text-slate-500 uppercase tracking-widest">Acres Managed</span>
+                            </div>
+                            <div>
+                                <span className="block text-3xl font-bold text-primary">1000+</span>
+                                <span className="text-xs text-slate-500 uppercase tracking-widest">Happy Families</span>
+                            </div>
+                        </div>
                     </div>
 
                     {/* Quick Links */}
                     <div>
-                        <h4 className="text-lg font-semibold font-heading mb-6 text-white text-accent">Quick Links</h4>
+                        <h4 className="text-lg font-semibold font-heading mb-6 text-primary">Explore</h4>
                         <ul className="space-y-3">
                             {[
-                                { name: "Home", href: "/" },
-                                { name: "About Us", href: "/about" },
                                 { name: "Managed Farmlands", href: "/farmlands" },
+                                { name: "Sandalwood Reserves", href: "/sandalwood-reserves" },
                                 { name: "Coffee Estates", href: "/coffee-estates" },
-                                { name: "Contact", href: "/contact" },
+                                { name: "The Science", href: "/science" },
+                                { name: "About Us", href: "/about" },
                             ].map((link) => (
                                 <li key={link.name}>
-                                    <Link href={link.href} className="text-white/70 hover:text-accent transition-colors text-sm">
+                                    <Link href={link.href} className="text-slate-400 hover:text-primary transition-colors text-sm">
                                         {link.name}
                                     </Link>
                                 </li>
@@ -34,18 +46,19 @@ export function Footer() {
                         </ul>
                     </div>
 
-                    {/* Investment Opportunities */}
+                    {/* Legal & Trust */}
                     <div>
-                        <h4 className="text-lg font-semibold font-heading mb-6 text-white text-accent">Investments</h4>
+                        <h4 className="text-lg font-semibold font-heading mb-6 text-primary">Transparency</h4>
                         <ul className="space-y-3">
                             {[
-                                { name: "Sandalwood Plantations", href: "/farmlands" },
-                                { name: "Managed Farmlands", href: "/farmlands" },
-                                { name: "Coffee Estate Ownership", href: "/coffee-estates" },
-                                { name: "General Farmlands", href: "/farmlands" },
+                                { name: "Legal Document Library", href: "/transparency" },
+                                { name: "Due Diligence Process", href: "/transparency" },
+                                { name: "Track Your Farm", href: "/transparency" },
+                                { name: "Privacy Policy", href: "/privacy" }, // Placeholder
+                                { name: "Terms of Service", href: "/terms" }, // Placeholder
                             ].map((link) => (
                                 <li key={link.name}>
-                                    <Link href={link.href} className="text-white/70 hover:text-accent transition-colors text-sm">
+                                    <Link href={link.href} className="text-slate-400 hover:text-primary transition-colors text-sm">
                                         {link.name}
                                     </Link>
                                 </li>
@@ -53,31 +66,31 @@ export function Footer() {
                         </ul>
                     </div>
 
-                    {/* Contact */}
+                    {/* Certifications & Contact */}
                     <div>
-                        <h4 className="text-lg font-semibold font-heading mb-6 text-white text-accent">Contact Us</h4>
-                        <ul className="space-y-4">
-                            <li className="flex items-start gap-3 text-white/80 text-sm">
-                                <MapPin className="h-5 w-5 shrink-0 text-accent mt-0.5" />
-                                <span>
-                                    Bangalore, Karnataka, India
-                                    <br />(Full address to be updated)
-                                </span>
+                        <h4 className="text-lg font-semibold font-heading mb-6 text-primary">Certifications</h4>
+                        <div className="flex gap-3 mb-8">
+                            {/* Placeholders for Cert Logos */}
+                            <div className="h-10 w-10 bg-white/10 rounded flex items-center justify-center text-xs text-slate-500">ISO</div>
+                            <div className="h-10 w-10 bg-white/10 rounded flex items-center justify-center text-xs text-slate-500">ORG</div>
+                            <div className="h-10 w-10 bg-white/10 rounded flex items-center justify-center text-xs text-slate-500">RERA</div>
+                        </div>
+
+                        <h4 className="text-lg font-semibold font-heading mb-4 text-primary">Contact</h4>
+                        <ul className="space-y-2">
+                            <li className="flex items-center gap-2 text-slate-400 text-sm">
+                                <Phone className="h-4 w-4 text-primary" /> +91 94277 64375
                             </li>
-                            <li className="flex items-center gap-3 text-white/80 text-sm">
-                                <Phone className="h-5 w-5 shrink-0 text-accent" />
-                                <span>+91 99999 99999</span>
-                            </li>
-                            <li className="flex items-center gap-3 text-white/80 text-sm">
-                                <Mail className="h-5 w-5 shrink-0 text-accent" />
-                                <span>invest@sireindia.com</span>
+                            <li className="flex items-center gap-2 text-slate-400 text-sm">
+                                <Mail className="h-4 w-4 text-primary" /> invest@sireindia.com
                             </li>
                         </ul>
                     </div>
                 </div>
 
-                <div className="border-t border-white/10 pt-8 text-center text-white/60 text-sm">
+                <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-slate-600 text-sm">
                     <p>© {new Date().getFullYear()} SIRE India. All reserved.</p>
+                    <p>Designed for Legacy.</p>
                 </div>
             </div>
         </footer>

@@ -18,6 +18,8 @@ export const metadata: Metadata = {
   description: "Invest in managed farmlands, sandalwood plantations, and premium coffee estates. Secure, long-term agricultural assets for high-net-worth investors.",
 };
 
+import { WhatsAppWidget } from "@/components/common/WhatsAppWidget";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -29,6 +31,7 @@ export default function RootLayout({
         className={`${inter.variable} ${playfair.variable} antialiased font-sans bg-background text-primary`}
       >
         {children}
+        <WhatsAppWidget />
       </body>
     </html>
   );

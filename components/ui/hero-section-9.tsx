@@ -74,10 +74,29 @@ const floatingVariants = {
     },
 };
 
+import { AnimatedGridPattern } from '@/components/ui/animated-grid-pattern';
+
 const HeroSection = ({ title, subtitle, actions, stats, images, className }: HeroSectionProps) => {
     return (
-        <section className={cn('w-full overflow-hidden bg-background py-12 sm:py-24', className)}>
-            <div className="container mx-auto grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-8">
+        <section className={cn('relative w-full overflow-hidden bg-background py-12 sm:py-24', className)}>
+            {/* Animated Background Grid */}
+            <AnimatedGridPattern
+                numSquares={40}
+                maxOpacity={0.15}
+                duration={4}
+                repeatDelay={1.2}
+                className={cn(
+                    "absolute inset-0 z-0 h-full w-full",
+                    // Use Brand Accent (Cyan) for the grid squares
+                    "text-accent/50",
+                    // Fade out edges
+                    "[mask-image:radial-gradient(1000px_circle_at_center,white,transparent)]",
+                    // Ensure it doesn't overlap navbar (top padding handled by section or body pt)
+                    "hidden sm:block"
+                )}
+            />
+
+            <div className="container relative z-10 mx-auto grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-8">
                 {/* Left Column: Text Content */}
                 <motion.div
                     className="flex flex-col items-center text-center lg:items-start lg:text-left"

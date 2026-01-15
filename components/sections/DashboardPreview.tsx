@@ -17,10 +17,10 @@ export function DashboardPreview() {
                             <span>Post-Purchase Experience</span>
                         </div>
                         <h2 className="text-3xl md:text-5xl font-bold font-heading mb-6 leading-tight">
-                            The Absentee Owner's <br /> <span className="text-accent italic">Peace of Mind</span>
+                            Radical Transparency. <br /> <span className="text-accent italic">Track your farm from your phone.</span>
                         </h2>
                         <p className="text-lg text-white/80 leading-relaxed font-light mb-10">
-                            Ownership should be effortless. Our proprietary <strong>Owner Dashboard</strong> keeps you connected to your land, wherever you are in the world. Watch your legacy grow in real-time.
+                            Ownership shouldn't be a mystery. Watch your legacy grow in real-time with our proprietary Owner Dashboard.
                         </p>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">

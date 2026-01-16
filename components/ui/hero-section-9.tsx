@@ -78,7 +78,7 @@ import { AnimatedGridPattern } from '@/components/ui/animated-grid-pattern';
 
 const HeroSection = ({ title, subtitle, actions, stats, images, className }: HeroSectionProps) => {
     return (
-        <section className={cn('relative w-full overflow-hidden bg-background py-12 sm:py-24', className)}>
+        <section className={cn('relative w-full overflow-hidden bg-background pt-32 pb-12 sm:pt-48 sm:pb-24', className)}>
             {/* Animated Background Grid */}
             <AnimatedGridPattern
                 numSquares={40}

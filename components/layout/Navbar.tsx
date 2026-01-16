@@ -123,11 +123,11 @@ export function Navbar() {
                         </Button>
                     </nav>
 
-                    {/* Mobile Menu Button - Dark Icon for visibility */}
+                    {/* Mobile Menu Button - Prominent for UX */}
                     <button
-                        className="xl:hidden z-50 text-foreground"
+                        className="xl:hidden z-50 text-foreground p-2 -mr-2 bg-slate-50 border border-black/10 rounded-lg hover:bg-slate-100 transition-colors"
                         onClick={() => setIsOpen(!isOpen)}
-                        aria-label="Toggle menu"
+                        aria-label={isOpen ? "Close menu" : "Open menu"}
                     >
                         {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
                     </button>
@@ -137,14 +137,19 @@ export function Navbar() {
             {/* Mobile Menu Overlay */}
             <div
                 className={cn(
-                    "fixed inset-0 bg-background/98 backdrop-blur-xl z-40 transition-transform duration-500 ease-out xl:hidden flex flex-col pt-32 px-10 border-t border-black mt-0",
+                    "fixed inset-0 bg-background/98 backdrop-blur-xl z-40 transition-transform duration-500 ease-out xl:hidden flex flex-col pt-24 px-8 border-t border-black mt-0 h-screen overflow-y-auto pb-20",
                     isOpen ? "translate-x-0" : "translate-x-full"
                 )}
             >
+                {/* Mobile Header (Optional additional branding/close) */}
+                <div className="flex items-center justify-between mb-8 opacity-40">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.3em]">Menu</span>
+                </div>
+
                 <nav className="flex flex-col gap-6">
                     {navLinks.map((link) => (
                         <div key={link.name} className="space-y-4">
-                            <div className="text-sm font-bold tracking-widest uppercase text-foreground/40 border-b border-black/10 pb-1">
+                            <div className="text-[10px] font-bold tracking-widest uppercase text-primary/60 border-b border-black/5 pb-1">
                                 {link.name}
                             </div>
                             <div className="grid grid-cols-1 gap-4 pl-4">
@@ -152,7 +157,7 @@ export function Navbar() {
                                     <Link
                                         key={sub.name}
                                         href={sub.href}
-                                        className="text-lg font-heading font-medium text-foreground"
+                                        className="text-lg font-heading font-bold text-slate-900 active:text-primary"
                                         onClick={() => setIsOpen(false)}
                                     >
                                         {sub.name}
@@ -160,7 +165,7 @@ export function Navbar() {
                                 )) : (
                                     <Link
                                         href={link.href}
-                                        className="text-lg font-heading font-medium text-foreground"
+                                        className="text-lg font-heading font-bold text-slate-900 active:text-primary"
                                         onClick={() => setIsOpen(false)}
                                     >
                                         {link.name}
@@ -169,14 +174,16 @@ export function Navbar() {
                             </div>
                         </div>
                     ))}
-                    <Button
-                        href="/contact"
-                        size="lg"
-                        className="mt-4 bg-primary text-primary-foreground hover:bg-primary/90 rounded-full w-full uppercase tracking-widest font-bold"
-                        onClick={() => setIsOpen(false)}
-                    >
-                        Enquire Now
-                    </Button>
+                    <div className="pt-6 mt-4 border-t border-black/5">
+                        <Button
+                            href="/contact"
+                            size="lg"
+                            className="bg-primary text-white hover:bg-primary/90 rounded-full w-full uppercase tracking-widest font-bold shadow-lg"
+                            onClick={() => setIsOpen(false)}
+                        >
+                            Enquire Now
+                        </Button>
+                    </div>
                 </nav>
             </div>
         </header>

@@ -137,54 +137,63 @@ export function Navbar() {
             {/* Mobile Menu Overlay */}
             <div
                 className={cn(
-                    "fixed inset-0 bg-background/98 backdrop-blur-xl z-40 transition-transform duration-500 ease-out xl:hidden flex flex-col pt-24 px-8 border-t border-black mt-0 h-screen overflow-y-auto pb-20",
+                    "fixed inset-0 bg-background z-[100] transition-transform duration-500 ease-out xl:hidden flex flex-col",
                     isOpen ? "translate-x-0" : "translate-x-full"
                 )}
             >
-                {/* Mobile Header (Optional additional branding/close) */}
-                <div className="flex items-center justify-between mb-8 opacity-40">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.3em]">Menu</span>
+                {/* Dedicated Mobile Header with Close Action */}
+                <div className="flex items-center justify-between px-8 py-6 border-b border-black/10">
+                    <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-primary">Explore Menu</span>
+                    <button
+                        onClick={() => setIsOpen(false)}
+                        className="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white rounded-full text-[10px] font-bold uppercase tracking-widest shadow-lg active:scale-95 transition-transform"
+                    >
+                        <span>Close</span>
+                        <X className="h-4 w-4" />
+                    </button>
                 </div>
 
-                <nav className="flex flex-col gap-6">
-                    {navLinks.map((link) => (
-                        <div key={link.name} className="space-y-4">
-                            <div className="text-[10px] font-bold tracking-widest uppercase text-primary/60 border-b border-black/5 pb-1">
-                                {link.name}
+                <div className="flex-1 overflow-y-auto px-8 pt-8 pb-20">
+                    <nav className="flex flex-col gap-8">
+                        {navLinks.map((link) => (
+                            <div key={link.name} className="space-y-4">
+                                <div className="text-[10px] font-bold tracking-widest uppercase text-primary/40 border-b border-black/5 pb-1">
+                                    {link.name}
+                                </div>
+                                <div className="grid grid-cols-1 gap-5 pl-4">
+                                    {link.dropdown ? link.dropdown.map((sub) => (
+                                        <Link
+                                            key={sub.name}
+                                            href={sub.href}
+                                            className="text-xl font-heading font-bold text-slate-900 active:text-primary transition-colors"
+                                            onClick={() => setIsOpen(false)}
+                                        >
+                                            {sub.name}
+                                        </Link>
+                                    )) : (
+                                        <Link
+                                            href={link.href}
+                                            className="text-xl font-heading font-bold text-slate-900 active:text-primary transition-colors"
+                                            onClick={() => setIsOpen(false)}
+                                        >
+                                            {link.name}
+                                        </Link>
+                                    )}
+                                </div>
                             </div>
-                            <div className="grid grid-cols-1 gap-4 pl-4">
-                                {link.dropdown ? link.dropdown.map((sub) => (
-                                    <Link
-                                        key={sub.name}
-                                        href={sub.href}
-                                        className="text-lg font-heading font-bold text-slate-900 active:text-primary"
-                                        onClick={() => setIsOpen(false)}
-                                    >
-                                        {sub.name}
-                                    </Link>
-                                )) : (
-                                    <Link
-                                        href={link.href}
-                                        className="text-lg font-heading font-bold text-slate-900 active:text-primary"
-                                        onClick={() => setIsOpen(false)}
-                                    >
-                                        {link.name}
-                                    </Link>
-                                )}
-                            </div>
+                        ))}
+                        <div className="pt-8 mt-4 border-t border-black/5">
+                            <Button
+                                href="/contact"
+                                size="lg"
+                                className="bg-primary text-white hover:bg-primary/90 rounded-full w-full py-7 uppercase tracking-widest font-bold shadow-xl text-xs"
+                                onClick={() => setIsOpen(false)}
+                            >
+                                Enquire Now
+                            </Button>
                         </div>
-                    ))}
-                    <div className="pt-6 mt-4 border-t border-black/5">
-                        <Button
-                            href="/contact"
-                            size="lg"
-                            className="bg-primary text-white hover:bg-primary/90 rounded-full w-full uppercase tracking-widest font-bold shadow-lg"
-                            onClick={() => setIsOpen(false)}
-                        >
-                            Enquire Now
-                        </Button>
-                    </div>
-                </nav>
+                    </nav>
+                </div>
             </div>
         </header>
     );

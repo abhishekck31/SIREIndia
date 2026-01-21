@@ -112,15 +112,6 @@ export function Navbar() {
                                 )}
                             </div>
                         ))}
-                        <Button
-                            href="/contact"
-                            className={cn(
-                                "rounded-full px-6 h-9 font-bold tracking-wider transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5",
-                                "bg-primary text-primary-foreground hover:bg-primary/95 text-[10px] uppercase"
-                            )}
-                        >
-                            Enquire Now
-                        </Button>
                     </nav>
 
                     {/* Mobile Menu Button - Prominent for UX */}

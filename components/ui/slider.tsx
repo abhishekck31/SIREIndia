@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 
 const Slider = React.forwardRef<
     HTMLInputElement,
-    React.InputHTMLAttributes<HTMLInputElement> & { value: number[]; onValueChange: (val: number[]) => void; max: number; min: number; step: number }
+    Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> & { value: number[]; onValueChange: (val: number[]) => void; max: number; min: number; step: number }
 >(({ className, value, onValueChange, max, min, step, ...props }, ref) => {
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         onValueChange([parseFloat(e.target.value)]);

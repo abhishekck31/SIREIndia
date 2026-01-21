@@ -1,9 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useTheme } from "next-themes";
+import { useMemo } from "react";
 import { motion } from "framer-motion";
-import DottedMap from "dotted-map";
 
 interface MapProps {
     dots?: Array<{
@@ -14,71 +12,60 @@ interface MapProps {
 }
 
 export function ConnectivityMap({ dots = [], lineColor = "#10b981" }: MapProps) {
-    const { theme } = useTheme();
-    const [mounted, setMounted] = useState(false);
+    // Karnataka/South India roughly
+    const bounds = {
+        minLat: 11.5, // South (Mysore is ~12.3)
+        maxLat: 15.5, // North (Karwar is ~14.8, Goa is higher)
+        minLng: 74.0, // West (Mangalore is ~74.8)
+        maxLng: 78.5  // East (Bangalore is ~77.6, Kolar is further)
+    };
 
-    useEffect(() => {
-        setMounted(true);
+    const normalize = (lat: number, lng: number) => {
+        const y = 100 - ((lat - bounds.minLat) / (bounds.maxLat - bounds.minLat)) * 100;
+        const x = ((lng - bounds.minLng) / (bounds.maxLng - bounds.minLng)) * 100;
+        return { x, y };
+    };
+
+    // Generate a static background grid of dots to simulate the "map" feel
+    // without heavy computation or unreliable world map data.
+    const backgroundDots = useMemo(() => {
+        const dots = [];
+        for (let i = 0; i < 20; i++) {
+            for (let j = 0; j < 15; j++) {
+                if (Math.random() > 0.7) continue; // Random sparsity
+                dots.push({
+                    x: (i / 19) * 100,
+                    y: (j / 14) * 100,
+                    opacity: Math.random() * 0.3 + 0.1
+                });
+            }
+        }
+        return dots;
     }, []);
-
-    const [svgMap, viewBox, projectPoint] = useMemo(() => {
-        // High resolution to get detail for Karnataka
-        // CAUTION: Higher values = slower generation.
-        // Karnataka is roughly 11N-19N, 74E-79E.
-        // World is -90 to 90 lat. 
-        // This represents ~4% of world height.
-        const map = new DottedMap({ height: 1000, grid: "diagonal" });
-
-        // Bounds for Karnataka (Approximate with buffer)
-        const bounds = {
-            lat: { min: 11.0, max: 19.0 },
-            lng: { min: 73.5, max: 79.5 }
-        };
-
-        const points = map.getPoints().filter(p =>
-            p.lat > bounds.lat.min && p.lat < bounds.lat.max &&
-            p.lng > bounds.lng.min && p.lng < bounds.lng.max
-        );
-
-        if (points.length === 0) return ["", "0 0 100 100", (p: any) => ({ x: 0, y: 0 })];
-
-        // Calculate bounding box in SVG coordinates
-        const xs = points.map(p => p.x);
-        const ys = points.map(p => p.y);
-        const minX = Math.min(...xs);
-        const maxX = Math.max(...xs);
-        const minY = Math.min(...ys);
-        const maxY = Math.max(...ys);
-
-        const padding = 2;
-        const vb = `${minX - padding} ${minY - padding} ${maxX - minX + padding * 2} ${maxY - minY + padding * 2}`;
-
-        // Generate SVG path data for the points
-        // We manually construct circles to have control
-        const svgPoints = points.map(p => {
-            return `<circle cx="${p.x}" cy="${p.y}" r="0.8" fill="currentColor" />`;
-        }).join("");
-
-        const projector = (lat: number, lng: number) => map.getPin({ lat, lng });
-
-        return [svgPoints, vb, projector];
-    }, []);
-
-    if (!mounted) return <div className="h-full w-full bg-slate-950/50 animate-pulse rounded-3xl" />;
 
     return (
         <div className="w-full h-full relative bg-slate-950 rounded-3xl overflow-hidden border border-slate-800">
             <svg
-                viewBox={viewBox}
-                className="w-full h-full text-slate-700 dark:text-slate-600"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+                className="w-full h-full text-slate-700 dark:text-slate-600 absolute inset-0"
             >
-                {/* Render Map Points */}
-                <g dangerouslySetInnerHTML={{ __html: svgMap }} />
+                {/* Abstract Background Grid */}
+                {backgroundDots.map((dot, i) => (
+                    <circle
+                        key={i}
+                        cx={dot.x}
+                        cy={dot.y}
+                        r="0.5"
+                        fill="currentColor"
+                        opacity={dot.opacity}
+                    />
+                ))}
 
-                {/* Render Connections */}
+                {/* Connections */}
                 {dots.map((dot, i) => {
-                    const start = projectPoint(dot.start.lat, dot.start.lng);
-                    const end = projectPoint(dot.end.lat, dot.end.lng);
+                    const start = normalize(dot.start.lat, dot.start.lng);
+                    const end = normalize(dot.end.lat, dot.end.lng);
 
                     return (
                         <g key={`path-${i}`}>
@@ -87,7 +74,7 @@ export function ConnectivityMap({ dots = [], lineColor = "#10b981" }: MapProps) 
                                 d={`M ${start.x} ${start.y} Q ${(start.x + end.x) / 2} ${(start.y + end.y) / 2 - 5} ${end.x} ${end.y}`}
                                 fill="none"
                                 stroke={lineColor}
-                                strokeWidth="0.8"
+                                strokeWidth="0.5"
                                 initial={{ pathLength: 0, opacity: 0 }}
                                 animate={{ pathLength: 1, opacity: 0.6 }}
                                 transition={{
@@ -99,17 +86,21 @@ export function ConnectivityMap({ dots = [], lineColor = "#10b981" }: MapProps) 
                                 }}
                             />
                             {/* Start Point */}
-                            <circle cx={start.x} cy={start.y} r="1.5" fill={lineColor} className="animate-pulse" />
+                            <circle cx={start.x} cy={start.y} r="1" fill={lineColor} className="animate-pulse">
+                                <title>{dot.start.label || `${dot.start.lat}, ${dot.start.lng}`}</title>
+                            </circle>
                             {/* End Point */}
-                            <circle cx={end.x} cy={end.y} r="1.5" fill={lineColor} className="animate-pulse" />
+                            <circle cx={end.x} cy={end.y} r="1" fill={lineColor} className="animate-pulse">
+                                <title>{dot.end.label || `${dot.end.lat}, ${dot.end.lng}`}</title>
+                            </circle>
                         </g>
                     );
                 })}
             </svg>
 
-            {/* Labels Overlay if needed */}
-            <div className="absolute inset-0 pointer-events-none">
-                {/* We could project labels here using absolute positioning if we mapped viewbox to pixels, but simpler to keep inside SVG if simple, or just skip labels for now to match "Minimal" aesthetic unless critical */}
+            {/* Optional: Overlay Text for Context */}
+            <div className="absolute bottom-4 right-4 text-xs text-slate-500 font-mono">
+                LIVE CONNECTIVITY STATUS
             </div>
         </div>
     );

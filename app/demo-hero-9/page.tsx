@@ -55,7 +55,7 @@ const HeroSectionDemo = () => {
                 subtitle={heroData.subtitle}
                 actions={heroData.actions}
                 stats={heroData.stats}
-                images={heroData.images}
+                image={heroData.images[0]}
             />
         </div>
     );

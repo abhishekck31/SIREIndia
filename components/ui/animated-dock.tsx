@@ -57,10 +57,10 @@ export function AnimatedDock({
 
     return (
         <motion.div
-            onMouseMove={(e) => mouseX.set(e.pageX)}
+            onMouseMove={(e: any) => mouseX.set(e.pageX)}
             onMouseLeave={() => mouseX.set(Infinity)}
             className={cn(dockVariants({ className }), className)}
-            {...props}
+            {...(props as any)}
         >
             {children || renderChildren()}
         </motion.div>

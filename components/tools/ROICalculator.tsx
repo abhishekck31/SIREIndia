@@ -13,6 +13,11 @@ export function ROICalculator() {
 
     const [data, setData] = useState<any[]>([]);
     const [totalValue, setTotalValue] = useState(0);
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
     useEffect(() => {
         const newData = [];
@@ -123,28 +128,34 @@ export function ROICalculator() {
                             </div>
                         </div>
 
-                        <div className="flex-1 min-h-[300px] p-4">
-                            <ResponsiveContainer width="100%" height="100%">
-                                <LineChart data={data} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
-                                    <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
-                                    <XAxis dataKey="year" stroke="#94a3b8" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
-                                    <YAxis stroke="#94a3b8" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} unit="L" />
-                                    <Tooltip
-                                        contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '8px', color: '#fff' }}
-                                        itemStyle={{ color: '#fff' }}
-                                        cursor={{ stroke: '#cbd5e1' }}
-                                    />
-                                    <Line
-                                        type="monotone"
-                                        dataKey="total"
-                                        stroke="#d97706"
-                                        strokeWidth={3}
-                                        dot={{ r: 4, fill: '#d97706' }}
-                                        activeDot={{ r: 8 }}
-                                        name="Total Wealth"
-                                    />
-                                </LineChart>
-                            </ResponsiveContainer>
+                        <div className="flex-1 min-h-[400px] h-[400px] p-4">
+                            {mounted ? (
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <LineChart data={data} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                                        <XAxis dataKey="year" stroke="#94a3b8" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
+                                        <YAxis stroke="#94a3b8" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} unit="L" />
+                                        <Tooltip
+                                            contentStyle={{ backgroundColor: '#1e293b', border: 'none', borderRadius: '8px', color: '#fff' }}
+                                            itemStyle={{ color: '#fff' }}
+                                            cursor={{ stroke: '#cbd5e1' }}
+                                        />
+                                        <Line
+                                            type="monotone"
+                                            dataKey="total"
+                                            stroke="#d97706"
+                                            strokeWidth={3}
+                                            dot={{ r: 4, fill: '#d97706' }}
+                                            activeDot={{ r: 8 }}
+                                            name="Total Wealth"
+                                        />
+                                    </LineChart>
+                                </ResponsiveContainer>
+                            ) : (
+                                <div className="h-full w-full flex items-center justify-center text-slate-400">
+                                    Loading Chart...
+                                </div>
+                            )}
                         </div>
                         <div className="bg-slate-50 p-4 text-center text-xs text-slate-400 italic">
                             *Projections based on historical data. Actual returns may vary due to market conditions and biological factors.

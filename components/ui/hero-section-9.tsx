@@ -124,7 +124,8 @@ const HeroSection = ({ title, subtitle, actions, stats, image, className }: Hero
                     <img
                         src={image}
                         alt="Managed Farmland"
-                        className="h-[350px] w-full object-cover scale-105 hover:scale-100 transition-transform duration-[2s]"
+                        className="h-[350px] w-full object-cover scale-105 hover:scale-100 transition-transform"
+                        style={{ transitionDuration: "2000ms" }}
                     />
                     <div className="absolute bottom-8 left-8 right-8 z-20">
                         <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest text-primary shadow-lg">

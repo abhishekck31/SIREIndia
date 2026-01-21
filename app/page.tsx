@@ -10,6 +10,7 @@ import { LifestyleCanvas } from "@/components/sections/LifestyleCanvas";
 import { ParallaxScroll } from "@/components/ui/parallax-scroll";
 import { HardHat, Anchor, Shield, FileCheck, TrendingUp } from "lucide-react";
 import { ConnectivityMap } from "@/components/ui/map";
+import { ThreeDTestimonials } from "@/components/ui/3d-testimonials";
 
 export default function Home() {
   const heroContent = {
@@ -128,6 +129,8 @@ export default function Home() {
       <div className="bg-slate-900">
         <LifestyleCanvas />
       </div>
+
+      <ThreeDTestimonials />
 
       <Footer />
     </main>

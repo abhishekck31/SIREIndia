@@ -7,6 +7,9 @@ import { motion } from "framer-motion";
 import { TreePine, ShieldCheck, Microscope, Landmark, LineChart, TrendingUp } from "lucide-react";
 import { ROICalculator } from "@/components/tools/ROICalculator";
 import { InteractiveMasterPlan } from "@/components/ui/InteractiveMasterPlan";
+import { BorderTrail } from "@/components/ui/border-trail";
+import { ParallaxScroll } from "@/components/ui/parallax-scroll";
+import { ConnectivityMap } from "@/components/ui/map";
 
 export default function SandalwoodPage() {
     return (
@@ -46,9 +49,9 @@ export default function SandalwoodPage() {
                 </div>
             </section>
 
-            {/* Project Specifications */}
-            <section className="py-12 bg-white border-b border-slate-100">
-                <div className="container mx-auto px-6 max-w-7xl">
+            {/* Project Specifications - Floating Bridge */}
+            <SectionWrapper variant="default" overlap={true} className="-mt-20 pt-0 bg-transparent relative z-30">
+                <div className="bg-white rounded-[2rem] shadow-2xl p-10 border border-slate-100">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
                         <div>
                             <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Location</p>
@@ -72,10 +75,10 @@ export default function SandalwoodPage() {
                         </div>
                     </div>
                 </div>
-            </section>
+            </SectionWrapper>
 
             {/* Economics Section */}
-            <SectionWrapper className="bg-white">
+            <SectionWrapper variant="light" rounded="both" className="pb-24 pt-32 -mt-20" overlap={false}>
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
                     <div>
                         <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-primary mb-6">Investment Logic</h2>
@@ -113,7 +116,7 @@ export default function SandalwoodPage() {
                         </div>
                     </div>
 
-                    <div className="relative p-2 bg-slate-100 rounded-[2.5rem] overflow-hidden">
+                    <div className="relative p-2 bg-white rounded-[2.5rem] overflow-hidden shadow-2xl">
                         <img
                             src="https://images.unsplash.com/photo-1542601906990-24d4c16419d9?q=80&w=2000&auto=format&fit=crop"
                             alt="Sandalwood Growth"
@@ -124,7 +127,7 @@ export default function SandalwoodPage() {
             </SectionWrapper>
 
             {/* The Science Layer */}
-            <section className="py-24 bg-slate-900 text-white relative overflow-hidden">
+            <SectionWrapper variant="dark" rounded="top" overlap={true} className="pb-32 min-h-[800px] flex items-center">
                 <div className="container mx-auto px-6 max-w-7xl relative z-10">
                     <div className="max-w-3xl mb-16">
                         <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-primary mb-6">The Science Layer</h2>
@@ -134,27 +137,46 @@ export default function SandalwoodPage() {
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-20">
                         {[
                             { title: "Primary Host", plant: "Alternanthera", purpose: "Nutrient transfer for initial seedling phase." },
                             { title: "Intermediate Host", plant: "Casuarina", purpose: "Nitrogen fixation and root support." },
                             { title: "Long-Term Host", plant: "Melia Dubia", purpose: "Sustainable shade and structural integrity." }
                         ].map((host, i) => (
-                            <div key={i} className="p-8 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-sm">
-                                <Microscope className="h-8 w-8 text-primary mb-6" />
-                                <h4 className="text-primary font-bold uppercase tracking-widest text-[10px] mb-2">{host.title}</h4>
-                                <h5 className="text-xl font-bold font-heading mb-4">{host.plant}</h5>
-                                <p className="text-white/40 font-light text-sm">{host.purpose}</p>
+                            <div key={i} className="relative overflow-hidden p-8 rounded-3xl bg-white/5 border border-white/10 backdrop-blur-sm hover:bg-white/10 transition-colors group">
+                                <BorderTrail
+                                    className="stroke-primary/40"
+                                    size={40}
+                                    rx="24"
+                                    transition={{ duration: 5, delay: i * 0.5, repeat: Infinity, ease: "linear" }}
+                                />
+                                <Microscope className="relative z-10 h-8 w-8 text-primary mb-6" />
+                                <h4 className="relative z-10 text-primary font-bold uppercase tracking-widest text-[10px] mb-2">{host.title}</h4>
+                                <h5 className="relative z-10 text-xl font-bold font-heading mb-4">{host.plant}</h5>
+                                <p className="relative z-10 text-white/40 font-light text-sm">{host.purpose}</p>
                             </div>
                         ))}
                     </div>
+
+                    <div className="max-w-4xl mx-auto text-center mb-8">
+                        <h3 className="text-2xl font-bold text-primary">Strategic Sandalwood Belt</h3>
+                        <p className="text-sm text-slate-400">Optimized for heartwood formation in the Mysore-Chamarajanagar-Bangalore triangle.</p>
+                    </div>
+                    <div className="h-[25rem] w-full max-w-4xl mx-auto">
+                        <ConnectivityMap
+                            dots={[
+                                { start: { lat: 12.2958, lng: 76.6394 }, end: { lat: 12.9716, lng: 77.5946 } }, // Mysore -> Blr
+                                { start: { lat: 11.9261, lng: 76.9437 }, end: { lat: 12.2958, lng: 76.6394 } }, // Chamarajanagar -> Mysore
+                                { start: { lat: 12.4244, lng: 75.7382 }, end: { lat: 12.2958, lng: 76.6394 } }, // Coorg -> Mysore
+                            ]}
+                            lineColor="#d4af37"
+                        />
+                    </div>
                 </div>
-                {/* Visual texture */}
-                <div className="absolute top-0 right-0 h-full w-1/4 bg-primary/5 blur-[100px]" />
-            </section>
+            </SectionWrapper>
 
             {/* Infrastructure Specification */}
-            <SectionWrapper className="bg-white">
+            <SectionWrapper variant="default" overlap={true} className="-mt-20 pt-32">
                 <div className="text-center mb-20">
                     <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-primary mb-4">Project Alpha</h2>
                     <h3 className="text-3xl md:text-5xl font-bold font-heading tracking-tight">The Managed Specification</h3>
@@ -166,8 +188,8 @@ export default function SandalwoodPage() {
                         { icon: <TreePine />, title: "Precision Osmosis", desc: "Digital drip irrigation system ensuring zero root-rot and optimal hydration." },
                         { icon: <LineChart />, title: "Transparency Dashboard", desc: "Live feed of girth, height, and soil health metrics for your specific plot." }
                     ].map((spec, i) => (
-                        <div key={i} className="flex flex-col items-center text-center">
-                            <div className="h-16 w-16 bg-slate-50 flex items-center justify-center rounded-2xl text-primary mb-6 border border-slate-100">
+                        <div key={i} className="flex flex-col items-center text-center p-8 rounded-3xl hover:bg-slate-50 transition-colors">
+                            <div className="h-16 w-16 bg-white shadow-lg flex items-center justify-center rounded-2xl text-primary mb-6 border border-slate-100">
                                 {spec.icon}
                             </div>
                             <h4 className="text-xl font-bold mb-3 font-heading">{spec.title}</h4>
@@ -177,21 +199,23 @@ export default function SandalwoodPage() {
                 </div>
             </SectionWrapper>
 
-            <InteractiveMasterPlan />
+            <SectionWrapper variant="light" rounded="both" className="my-10">
+                <InteractiveMasterPlan />
+                <div className="h-20" />
+                <ROICalculator />
+            </SectionWrapper>
 
-            <ROICalculator />
-
-            <div className="py-24 bg-slate-900 relative overflow-hidden text-center">
-                <div className="container mx-auto px-6 relative z-10">
+            <SectionWrapper variant="dark" rounded="top" overlap={true} className="pb-0 pt-32 text-center">
+                <div className="max-w-4xl mx-auto">
                     <h4 className="text-white text-3xl font-bold font-heading mb-4">The 50:50 Harvest Model</h4>
                     <p className="text-white/60 max-w-2xl mx-auto font-light mb-10">
                         Transparent ownership. We manage, secure, and grow your trees. At harvest, we share the net proceeds transparently. 100% land ownership remains with you.
                     </p>
-                    <button className="bg-primary text-white font-bold uppercase tracking-[.2em] text-[10px] px-12 py-5 rounded-full hover:scale-105 transition-transform">
+                    <button className="bg-primary text-white font-bold uppercase tracking-[.2em] text-[10px] px-12 py-5 rounded-full hover:scale-105 transition-transform mb-20 shadow-[0_0_30px_rgba(255,103,0,0.3)]">
                         Schedule Site Visit
                     </button>
                 </div>
-            </div>
+            </SectionWrapper>
 
             <Footer />
         </main>

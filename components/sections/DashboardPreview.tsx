@@ -1,5 +1,6 @@
 import { SectionWrapper } from "@/components/layout/SectionWrapper";
 import { Smartphone, Camera, Sprout, FileBarChart, ShieldCheck, Database } from "lucide-react";
+import { BorderTrail } from "@/components/ui/border-trail";
 
 export function DashboardPreview() {
     return (
@@ -41,6 +42,8 @@ export function DashboardPreview() {
 
                     <div className="lg:w-1/2 flex justify-center">
                         <div className="relative w-[320px] h-[640px] bg-slate-900 rounded-[3rem] border-[12px] border-slate-800 shadow-[0_50px_100px_-20px_rgba(0,0,0,0.3)] overflow-hidden ring-1 ring-white/10">
+                            <BorderTrail className="stroke-primary/60" size={50} rx="48" />
+
                             {/* App Header */}
                             <div className="h-full w-full bg-slate-50 overflow-hidden relative">
                                 <div className="bg-slate-900 p-8 pt-16 pb-10 text-white relative overflow-hidden">

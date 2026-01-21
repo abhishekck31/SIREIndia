@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { FileCheck, Tractor, TrendingUp, Leaf, Gem } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { BorderTrail } from "@/components/ui/border-trail";
 
 const pillars = [
     {
@@ -60,17 +61,25 @@ export function ValueMatrix() {
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             transition={{ delay: index * 0.1 }}
-                            className="p-6 rounded-3xl border border-slate-100 bg-slate-50/50 hover:bg-white hover:shadow-xl hover:shadow-slate-200/50 transition-all duration-500 group"
+                            className="relative overflow-hidden p-6 rounded-3xl border border-slate-100 bg-slate-50/50 hover:bg-white hover:shadow-xl hover:shadow-slate-200/50 transition-all duration-500 group"
                         >
+                            <BorderTrail
+                                className={cn("stroke-primary/50", pillar.accent.replace("text-", "stroke-"))}
+                                size={30}
+                                rx="24"
+                                strokeWidth={2}
+                                transition={{ duration: 4, repeat: Infinity, ease: "linear", delay: index * 0.8 }}
+                            />
+
                             <div className={cn(
-                                "h-14 w-14 flex items-center justify-center rounded-2xl mb-6 transition-transform duration-500 group-hover:scale-110",
+                                "h-14 w-14 flex items-center justify-center rounded-2xl mb-6 transition-transform duration-500 group-hover:scale-110 relative z-10",
                                 pillar.bg,
                                 pillar.accent
                             )}>
                                 {pillar.icon}
                             </div>
-                            <h3 className="text-lg font-bold text-slate-900 mb-3 font-heading">{pillar.title}</h3>
-                            <p className="text-sm text-slate-600 leading-relaxed font-light">
+                            <h3 className="relative z-10 text-lg font-bold text-slate-900 mb-3 font-heading">{pillar.title}</h3>
+                            <p className="relative z-10 text-sm text-slate-600 leading-relaxed font-light">
                                 {pillar.description}
                             </p>
                         </motion.div>

@@ -52,7 +52,7 @@ const itemVariants = {
 
 const HeroSection = ({ title, subtitle, actions, stats, image, className }: HeroSectionProps) => {
     return (
-        <section className={cn('relative w-full overflow-hidden bg-background pt-32 pb-12 sm:pt-40 sm:pb-24', className)}>
+        <section className={cn('relative w-full overflow-hidden bg-background pt-32 pb-24 sm:pt-40 sm:pb-32 rounded-b-[3rem] shadow-sm z-10', className)}>
             <AnimatedGridPattern
                 numSquares={40}
                 maxOpacity={0.15}

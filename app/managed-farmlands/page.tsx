@@ -4,6 +4,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SectionWrapper } from "@/components/layout/SectionWrapper";
 import { UserCheck, Droplets, Scissors, Sprout, ShieldCheck, Sun, HelpCircle } from "lucide-react";
+import { BorderTrail } from "@/components/ui/border-trail";
 
 
 
@@ -13,7 +14,7 @@ export default function ManagedServicesPage() {
             <Navbar />
 
             {/* Hero */}
-            <section className="pt-40 pb-20 bg-emerald-950 text-white overflow-hidden relative">
+            <section className="pt-40 pb-32 bg-emerald-950 text-white overflow-hidden relative rounded-b-[3rem] shadow-sm z-10">
                 <div className="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center" />
                 <div className="container mx-auto px-6 max-w-7xl relative z-10 text-center">
                     <h1 className="text-4xl md:text-6xl font-bold font-heading mb-6">
@@ -26,59 +27,67 @@ export default function ManagedServicesPage() {
                 </div>
             </section>
 
-            {/* Core Services */}
-            <SectionWrapper className="bg-white">
-                <div className="text-center mb-16">
-                    <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-primary mb-4">Operations Center</h2>
-                    <h3 className="text-3xl md:text-5xl font-bold font-heading text-slate-900">End-to-End Management</h3>
-                </div>
+            {/* Core Services - Floating Bridge */}
+            <SectionWrapper variant="default" overlap={true} className="-mt-20 relative z-20 p-0 bg-transparent">
+                <div className="bg-white rounded-[2rem] shadow-xl p-10 border border-slate-100">
+                    <div className="text-center mb-16">
+                        <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-primary mb-4">Operations Center</h2>
+                        <h3 className="text-3xl md:text-5xl font-bold font-heading text-slate-900">End-to-End Management</h3>
+                    </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                    {[
-                        {
-                            title: "Soil & Prep",
-                            icon: <Sprout className="h-8 w-8 text-amber-600" />,
-                            desc: "Deep soil testing, pH balancing, and organic enrichment before planting."
-                        },
-                        {
-                            title: "Smart Water",
-                            icon: <Droplets className="h-8 w-8 text-blue-500" />,
-                            desc: "Drip irrigation design, borewell management, and rainwater harvesting structures."
-                        },
-                        {
-                            title: "Plantation Care",
-                            icon: <Scissors className="h-8 w-8 text-emerald-600" />,
-                            desc: "Scientific pruning, de-weeding, and nutrient management by expert agronomists."
-                        },
-                        {
-                            title: "24/7 Security",
-                            icon: <ShieldCheck className="h-8 w-8 text-slate-800" />,
-                            desc: "Perimeter fencing, gate supervision, and CCTV monitoring of the estate."
-                        }
-                    ].map((service, i) => (
-                        <div key={i} className="p-8 rounded-[2rem] bg-slate-50 border border-slate-100 hover:bg-white hover:shadow-xl transition-all group">
-                            <div className="h-16 w-16 bg-white rounded-2xl flex items-center justify-center mb-6 shadow-sm group-hover:scale-110 transition-transform">
-                                {service.icon}
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                        {[
+                            {
+                                title: "Soil & Prep",
+                                icon: <Sprout className="h-8 w-8 text-amber-600" />,
+                                desc: "Deep soil testing, pH balancing, and organic enrichment before planting."
+                            },
+                            {
+                                title: "Smart Water",
+                                icon: <Droplets className="h-8 w-8 text-blue-500" />,
+                                desc: "Drip irrigation design, borewell management, and rainwater harvesting structures."
+                            },
+                            {
+                                title: "Plantation Care",
+                                icon: <Scissors className="h-8 w-8 text-emerald-600" />,
+                                desc: "Scientific pruning, de-weeding, and nutrient management by expert agronomists."
+                            },
+                            {
+                                title: "24/7 Security",
+                                icon: <ShieldCheck className="h-8 w-8 text-slate-800" />,
+                                desc: "Perimeter fencing, gate supervision, and CCTV monitoring of the estate."
+                            }
+                        ].map((service, i) => (
+                            <div key={i} className="relative overflow-hidden p-8 rounded-[2rem] bg-slate-50 border border-slate-100 hover:bg-white hover:shadow-xl transition-all group">
+                                <BorderTrail
+                                    className="stroke-emerald-500/50"
+                                    size={35}
+                                    rx="32"
+                                    transition={{ duration: 6, delay: i * 1, repeat: Infinity, ease: "linear" }}
+                                />
+                                <div className="relative z-10 h-16 w-16 bg-white rounded-2xl flex items-center justify-center mb-6 shadow-sm group-hover:scale-110 transition-transform">
+                                    {service.icon}
+                                </div>
+                                <h4 className="relative z-10 text-xl font-bold mb-3 font-heading">{service.title}</h4>
+                                <p className="relative z-10 text-slate-600 text-sm leading-relaxed">{service.desc}</p>
                             </div>
-                            <h4 className="text-xl font-bold mb-3 font-heading">{service.title}</h4>
-                            <p className="text-slate-600 text-sm leading-relaxed">{service.desc}</p>
-                        </div>
-                    ))}
+                        ))}
+                    </div>
                 </div>
             </SectionWrapper>
 
             {/* Lifestyle Section */}
-            <section className="py-24 bg-slate-900 text-white relative overflow-hidden">
+            <SectionWrapper variant="dark" rounded="top" overlap={true} className="pb-32">
                 <div className="absolute inset-0 opacity-40">
                     <img
-                        src="https://images.unsplash.com/photo-1545167622-3a6ac156f422?q=80&w=2000&auto=format&fit=crop"
+                        src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?q=80&w=2000&auto=format&fit=crop"
                         className="h-full w-full object-cover"
                         alt="Farm Lifestyle"
                     />
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent" />
 
-                <div className="container mx-auto px-6 max-w-7xl relative z-10 flex flex-col md:flex-row items-center justify-between gap-12">
+                <div className="container mx-auto px-6 max-w-7xl relative z-10 flex flex-col md:flex-row items-center justify-between gap-12 pt-20">
                     <div className="max-w-xl">
                         <span className="text-primary font-bold uppercase tracking-widest text-xs mb-4 block">The Lifestyle</span>
                         <h2 className="text-4xl md:text-6xl font-bold font-heading mb-6">Your Private Sanctuary.</h2>
@@ -97,10 +106,10 @@ export default function ManagedServicesPage() {
                         </div>
                     </div>
                 </div>
-            </section>
+            </SectionWrapper>
 
             {/* FAQ Section */}
-            <SectionWrapper className="bg-slate-50">
+            <SectionWrapper variant="light" rounded="top" overlap={true} className="-mt-20 pt-32">
                 <div className="max-w-3xl mx-auto">
                     <div className="text-center mb-12">
                         <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-primary mb-4">Common Questions</h2>

@@ -60,17 +60,17 @@ export function Footer() {
                             <li className="flex items-start gap-3 text-white/80 text-sm">
                                 <MapPin className="h-5 w-5 shrink-0 text-accent mt-0.5" />
                                 <span>
-                                    Bangalore, Karnataka, India
-                                    <br />(Full address to be updated)
+                                    36/6, Veerabhadreshwara Complex,<br />
+                                    Kadabagere Post, Bangalore 562130
                                 </span>
                             </li>
                             <li className="flex items-center gap-3 text-white/80 text-sm">
                                 <Phone className="h-5 w-5 shrink-0 text-accent" />
-                                <span>+91 99999 99999</span>
+                                <span>+91 88808 39766</span>
                             </li>
                             <li className="flex items-center gap-3 text-white/80 text-sm">
                                 <Mail className="h-5 w-5 shrink-0 text-accent" />
-                                <span>invest@sireindia.com</span>
+                                <span>info@sireindia.com</span>
                             </li>
                         </ul>
                     </div>

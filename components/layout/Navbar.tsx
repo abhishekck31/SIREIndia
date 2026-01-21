@@ -12,31 +12,31 @@ const navLinks = [
         name: "Legacy",
         href: "#",
         dropdown: [
-            { name: "Our Origins", href: "/legacy" },
-            { name: "The Engineering Advantage", href: "/legacy#advantage" },
+            { name: "Our Genesis", href: "/legacy" },
             { name: "Leadership", href: "/legacy#leadership" },
         ]
     },
     {
-        name: "Collections",
+        name: "Managed Farmlands",
         href: "#",
         dropdown: [
+            { name: "The Concept", href: "/managed-farmlands" },
             { name: "Sandalwood Reserves", href: "/collections/sandalwood" },
-            { name: "Coffee Estates", href: "/collections/coffee" },
-            { name: "Eco-Townships", href: "/collections/eco-townships" },
         ]
     },
     {
-        name: "Analysis",
+        name: "Coffee Estates",
         href: "#",
         dropdown: [
-            { name: "Why Managed Farmland?", href: "/analysis/why-farmland" },
-            { name: "Sandalwood Economics", href: "/analysis/economics" },
-            { name: "50:50 Revenue Model", href: "/analysis/revenue-model" },
+            { name: "The Misty Living", href: "/collections/coffee" },
+            { name: "Investment Model", href: "/investment-model" },
         ]
     },
-    { name: "Experience", href: "/journal" },
-    { name: "Knowledge Hub", href: "/knowledge-hub" },
+    {
+        name: "Urban Living",
+        href: "/collections/residential",
+    },
+    { name: "Contact", href: "/contact" },
 ];
 
 export function Navbar() {

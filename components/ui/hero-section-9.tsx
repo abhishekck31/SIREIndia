@@ -1,11 +1,11 @@
 "use client";
 
 import { motion } from 'framer-motion';
-import { Button, type ButtonProps } from '@/components/ui/button'; // Assuming Button is in your components folder
-import { cn } from '@/lib/utils'; // Your utility for class names
+import { Button, type ButtonProps } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import React from 'react';
+import { AnimatedGridPattern } from '@/components/ui/animated-grid-pattern';
 
-// Define the props for reusability
 interface StatProps {
     value: string;
     label: string;
@@ -25,11 +25,10 @@ interface HeroSectionProps {
     subtitle: string;
     actions: ActionProps[];
     stats: StatProps[];
-    images: string[];
+    image: string; // Changed to single image for cinematic effect
     className?: string;
 }
 
-// Animation variants for Framer Motion
 const containerVariants = {
     hidden: { opacity: 0 },
     visible: {
@@ -51,35 +50,9 @@ const itemVariants = {
     },
 };
 
-const imageVariants = {
-    hidden: { opacity: 0, scale: 0.8 },
-    visible: {
-        opacity: 1,
-        scale: 1,
-        transition: {
-            duration: 0.5,
-            ease: 'easeOut' as const,
-        },
-    },
-};
-
-const floatingVariants = {
-    animate: {
-        y: [0, -8, 0],
-        transition: {
-            duration: 3,
-            repeat: Infinity,
-            ease: 'easeInOut' as const,
-        },
-    },
-};
-
-import { AnimatedGridPattern } from '@/components/ui/animated-grid-pattern';
-
-const HeroSection = ({ title, subtitle, actions, stats, images, className }: HeroSectionProps) => {
+const HeroSection = ({ title, subtitle, actions, stats, image, className }: HeroSectionProps) => {
     return (
-        <section className={cn('relative w-full overflow-hidden bg-background pt-32 pb-12 sm:pt-48 sm:pb-24', className)}>
-            {/* Animated Background Grid */}
+        <section className={cn('relative w-full overflow-hidden bg-background pt-32 pb-12 sm:pt-40 sm:pb-24', className)}>
             <AnimatedGridPattern
                 numSquares={40}
                 maxOpacity={0.15}
@@ -87,101 +60,78 @@ const HeroSection = ({ title, subtitle, actions, stats, images, className }: Her
                 repeatDelay={1.2}
                 className={cn(
                     "absolute inset-0 z-0 h-full w-full",
-                    // Use Brand Accent (Cyan) for the grid squares
-                    "text-accent/50",
-                    // Fade out edges
+                    "text-primary/20",
                     "[mask-image:radial-gradient(1000px_circle_at_center,white,transparent)]",
-                    // Ensure it doesn't overlap navbar (top padding handled by section or body pt)
                     "hidden sm:block"
                 )}
             />
 
-            <div className="container relative z-10 mx-auto grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-8">
-                {/* Left Column: Text Content */}
+            <div className="container relative z-10 mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
+
                 <motion.div
-                    className="flex flex-col items-center text-center lg:items-start lg:text-left"
+                    className="flex flex-col text-center lg:text-left"
                     variants={containerVariants}
                     initial="hidden"
                     animate="visible"
                 >
                     <motion.h1
-                        className="text-4xl font-bold tracking-tight text-foreground sm:text-6xl"
+                        className="text-4xl md:text-5xl lg:text-6xl font-serif font-bold tracking-tight text-slate-900 leading-[1.1]"
                         variants={itemVariants}
                     >
                         {title}
                     </motion.h1>
-                    <motion.p className="mt-6 max-w-md text-lg text-muted-foreground" variants={itemVariants}>
+                    <motion.p
+                        className="mt-6 text-lg md:text-xl text-slate-600 max-w-lg mx-auto lg:mx-0 font-light leading-relaxed"
+                        variants={itemVariants}
+                    >
                         {subtitle}
                     </motion.p>
-                    <motion.div className="mt-8 flex flex-wrap justify-center gap-4 lg:justify-start" variants={itemVariants}>
+
+                    <motion.div className="mt-8 flex flex-wrap justify-center lg:justify-start gap-4" variants={itemVariants}>
                         {actions.map((action, index) => (
-                            <Button key={index} href={action.href} variant={action.variant} size="lg" className={action.className}>
+                            <Button key={index} href={action.href} variant={action.variant} size="lg" className={cn("min-w-[160px]", action.className)}>
                                 {action.icon && <span className="mr-2">{action.icon}</span>}
                                 {action.text}
                             </Button>
                         ))}
                     </motion.div>
-                    <motion.div className="mt-12 flex flex-wrap justify-center gap-8 lg:justify-start" variants={itemVariants}>
+
+                    <motion.div
+                        className="mt-12 grid grid-cols-2 gap-6 pt-8 border-t border-slate-200"
+                        variants={itemVariants}
+                    >
                         {stats.map((stat, index) => (
-                            <div key={index} className="flex items-center gap-3">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted">{stat.icon}</div>
+                            <div key={index} className="flex items-start gap-4 text-left">
+                                <div className="flex-shrink-0 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                    {stat.icon}
+                                </div>
                                 <div>
-                                    <p className="text-xl font-bold text-foreground">{stat.value}</p>
-                                    <p className="text-sm text-muted-foreground">{stat.label}</p>
+                                    <p className="font-bold text-slate-900 text-sm">{stat.value}</p>
+                                    <p className="text-xs text-slate-500 font-medium">{stat.label}</p>
                                 </div>
                             </div>
                         ))}
                     </motion.div>
                 </motion.div>
 
-                {/* Right Column: Image Collage */}
                 <motion.div
-                    className="relative h-[400px] w-full sm:h-[500px]"
-                    variants={containerVariants}
-                    initial="hidden"
-                    animate="visible"
+                    className="relative h-[350px] sm:h-[350px] lg:h-[350px] w-full rounded-[2.5rem] overflow-hidden shadow-2xl shadow-slate-200"
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.8, delay: 0.4 }}
                 >
-                    {/* Decorative Shapes */}
-                    <motion.div
-                        className="absolute -top-4 left-1/4 h-16 w-16 rounded-full bg-accent/30 dark:bg-accent/20"
-                        variants={floatingVariants}
-                        animate="animate"
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent z-10" />
+                    <img
+                        src={image}
+                        alt="Managed Farmland"
+                        className="h-[350px] w-full object-cover scale-105 hover:scale-100 transition-transform duration-[2s]"
                     />
-                    <motion.div
-                        className="absolute bottom-0 right-1/4 h-12 w-12 rounded-lg bg-primary/30 dark:bg-primary/20"
-                        variants={floatingVariants}
-                        animate="animate"
-                        style={{ transitionDelay: '0.5s' }}
-                    />
-                    <motion.div
-                        className="absolute bottom-1/4 left-4 h-6 w-6 rounded-full bg-foreground/10 dark:bg-foreground/20"
-                        variants={floatingVariants}
-                        animate="animate"
-                        style={{ transitionDelay: '1s' }}
-                    />
-
-                    {/* Images */}
-                    <motion.div
-                        className="absolute left-1/2 top-0 h-48 w-48 -translate-x-1/2 rounded-2xl bg-muted p-2 shadow-lg sm:h-64 sm:w-64"
-                        style={{ transformOrigin: 'bottom center' }}
-                        variants={imageVariants}
-                    >
-                        <img src={images[0]} alt="Student learning" className="h-full w-full rounded-xl object-cover" />
-                    </motion.div>
-                    <motion.div
-                        className="absolute right-0 top-1/3 h-40 w-40 rounded-2xl bg-muted p-2 shadow-lg sm:h-56 sm:w-56"
-                        style={{ transformOrigin: 'left center' }}
-                        variants={imageVariants}
-                    >
-                        <img src={images[1]} alt="Tutor assisting" className="h-full w-full rounded-xl object-cover" />
-                    </motion.div>
-                    <motion.div
-                        className="absolute bottom-0 left-0 h-32 w-32 rounded-2xl bg-muted p-2 shadow-lg sm:h-48 sm:w-48"
-                        style={{ transformOrigin: 'top right' }}
-                        variants={imageVariants}
-                    >
-                        <img src={images[2]} alt="Collaborative discussion" className="h-full w-full rounded-xl object-cover" />
-                    </motion.div>
+                    <div className="absolute bottom-8 left-8 right-8 z-20">
+                        <div className="inline-flex items-center gap-2 bg-white/90 backdrop-blur-md px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest text-primary shadow-lg">
+                            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                            Sire India
+                        </div>
+                    </div>
                 </motion.div>
             </div>
         </section>

@@ -4,7 +4,9 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { SectionWrapper } from "@/components/layout/SectionWrapper";
 import { motion } from "framer-motion";
-import { TreePine, ShieldCheck, Microscope, Landmark, LineChart } from "lucide-react";
+import { TreePine, ShieldCheck, Microscope, Landmark, LineChart, TrendingUp } from "lucide-react";
+import { ROICalculator } from "@/components/tools/ROICalculator";
+import { InteractiveMasterPlan } from "@/components/ui/InteractiveMasterPlan";
 
 export default function SandalwoodPage() {
     return (
@@ -26,19 +28,47 @@ export default function SandalwoodPage() {
                             Asset Class: Timber
                         </span>
                         <h1 className="text-5xl md:text-7xl font-bold font-heading text-white mt-8 mb-6 leading-tight">
-                            Sree Chandana <br />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-orange-400">Woods.</span>
+                            The 15-Year <br />
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-orange-400">Legacy.</span>
                         </h1>
                         <p className="text-xl text-white/80 font-light leading-relaxed mb-10">
-                            Your Strategic Reserve of Red Gold. India’s most secure managed sandalwood investment in the ideal Gauribidanur belt.
+                            Heartwood fetches <span className="text-white font-bold">₹10,000/kg</span>. Projected potential of <span className="text-white font-bold">₹4 Cr per acre</span> at maturity. Invest in the world's most valuable wood while we heal the soil for you.
                         </p>
                         <div className="flex flex-wrap gap-4">
                             <button className="bg-primary hover:bg-white hover:text-black text-white font-bold uppercase tracking-widest text-[10px] px-10 py-5 rounded-full transition-all">
-                                Request ROI Sheet
+                                Analyze Financials
                             </button>
                             <button className="border border-white/20 hover:border-white text-white font-bold uppercase tracking-widest text-[10px] px-10 py-5 rounded-full backdrop-blur-sm transition-all">
-                                Legal Guide
+                                Download Legal Guide
                             </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            {/* Project Specifications */}
+            <section className="py-12 bg-white border-b border-slate-100">
+                <div className="container mx-auto px-6 max-w-7xl">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+                        <div>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Location</p>
+                            <p className="text-lg font-bold text-slate-900">Gauribidanur</p>
+                            <p className="text-xs text-slate-500">75 mins from Airport</p>
+                        </div>
+                        <div>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Soil & Water</p>
+                            <p className="text-lg font-bold text-slate-900">Red Loam</p>
+                            <p className="text-xs text-slate-500">Abundant Borewell</p>
+                        </div>
+                        <div>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Plantation</p>
+                            <p className="text-lg font-bold text-slate-900">Sandalwood</p>
+                            <p className="text-xs text-slate-500">+ Host Plants</p>
+                        </div>
+                        <div>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2">Plot Size</p>
+                            <p className="text-lg font-bold text-slate-900">5 Gu / 6000 Sqft</p>
+                            <p className="text-xs text-slate-500">Freehold Ownership</p>
                         </div>
                     </div>
                 </div>
@@ -48,28 +78,41 @@ export default function SandalwoodPage() {
             <SectionWrapper className="bg-white">
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
                     <div>
-                        <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-primary mb-6">The Asset Class</h2>
-                        <h3 className="text-3xl md:text-5xl font-bold font-heading mb-8 tracking-tight">The Economics of Red Gold</h3>
-                        <div className="space-y-6 text-slate-600 text-lg font-light leading-relaxed">
-                            <p>
-                                Sandalwood (Santalum album) is not merely timber; it is a global commodity. With the decline of wild reserves and strict government control until 2002, the supply gap has created a steady appreciation in value.
-                            </p>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 pt-8 text-slate-900">
-                                <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100">
-                                    <LineChart className="h-6 w-6 text-primary mb-4" />
-                                    <p className="text-sm font-bold uppercase tracking-widest mb-1 opacity-50">Target Yield</p>
-                                    <p className="text-2xl font-bold font-heading">10-20 kg</p>
-                                    <p className="text-[10px] font-medium opacity-50">Expected Heartwood per tree (15 Yr)</p>
+                        <h2 className="text-sm font-bold tracking-[0.2em] uppercase text-primary mb-6">Investment Logic</h2>
+                        <h3 className="text-3xl md:text-5xl font-bold font-heading mb-8 tracking-tight">How This Farm Makes Money</h3>
+                        <div className="space-y-8 text-slate-600 font-light leading-relaxed">
+                            <div className="flex gap-4">
+                                <div className="h-10 w-10 shrink-0 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600">
+                                    <TrendingUp className="h-5 w-5" />
                                 </div>
-                                <div className="p-6 bg-slate-50 rounded-2xl border border-slate-100">
-                                    <Landmark className="h-6 w-6 text-primary mb-4" />
-                                    <p className="text-sm font-bold uppercase tracking-widest mb-1 opacity-50">Market Price</p>
-                                    <p className="text-2xl font-bold font-heading">₹15,000+</p>
-                                    <p className="text-[10px] font-medium opacity-50">Current Govt Auction Rate (/kg)</p>
+                                <div>
+                                    <h4 className="text-lg font-bold text-slate-900 mb-1">1. Land Appreciation</h4>
+                                    <p className="text-sm">Driven by the rapid expansion of the Bangalore-Gauribidanur industrial corridor. Historic growth of 12-15% CAGR.</p>
+                                </div>
+                            </div>
+
+                            <div className="flex gap-4">
+                                <div className="h-10 w-10 shrink-0 rounded-full bg-orange-50 flex items-center justify-center text-orange-600">
+                                    <LineChart className="h-5 w-5" />
+                                </div>
+                                <div>
+                                    <h4 className="text-lg font-bold text-slate-900 mb-1">2. Operational Yield</h4>
+                                    <p className="text-sm">Revenue from short-term intercrops and host plants, offsetting annual maintenance costs.</p>
+                                </div>
+                            </div>
+
+                            <div className="flex gap-4">
+                                <div className="h-10 w-10 shrink-0 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                                    <Landmark className="h-5 w-5" />
+                                </div>
+                                <div>
+                                    <h4 className="text-lg font-bold text-slate-900 mb-1">3. Timber Wealth</h4>
+                                    <p className="text-sm">The "Red Gold" harvest. 15-year maturity cycle with expected yields of 15-20kg heartwood per tree.</p>
                                 </div>
                             </div>
                         </div>
                     </div>
+
                     <div className="relative p-2 bg-slate-100 rounded-[2.5rem] overflow-hidden">
                         <img
                             src="https://images.unsplash.com/photo-1542601906990-24d4c16419d9?q=80&w=2000&auto=format&fit=crop"
@@ -132,19 +175,23 @@ export default function SandalwoodPage() {
                         </div>
                     ))}
                 </div>
-
-                <div className="mt-24 p-12 bg-slate-900 rounded-[2.5rem] relative overflow-hidden text-center">
-                    <div className="relative z-10">
-                        <h4 className="text-white text-3xl font-bold font-heading mb-4">The 50:50 Harvest Model</h4>
-                        <p className="text-white/60 max-w-2xl mx-auto font-light mb-10">
-                            Transparent ownership. We manage, secure, and grow your trees. At harvest, we share the net proceeds transparently. 100% land ownership remains with you.
-                        </p>
-                        <button className="bg-primary text-white font-bold uppercase tracking-[.2em] text-[10px] px-12 py-5 rounded-full hover:scale-105 transition-transform">
-                            Schedule Site Visit
-                        </button>
-                    </div>
-                </div>
             </SectionWrapper>
+
+            <InteractiveMasterPlan />
+
+            <ROICalculator />
+
+            <div className="py-24 bg-slate-900 relative overflow-hidden text-center">
+                <div className="container mx-auto px-6 relative z-10">
+                    <h4 className="text-white text-3xl font-bold font-heading mb-4">The 50:50 Harvest Model</h4>
+                    <p className="text-white/60 max-w-2xl mx-auto font-light mb-10">
+                        Transparent ownership. We manage, secure, and grow your trees. At harvest, we share the net proceeds transparently. 100% land ownership remains with you.
+                    </p>
+                    <button className="bg-primary text-white font-bold uppercase tracking-[.2em] text-[10px] px-12 py-5 rounded-full hover:scale-105 transition-transform">
+                        Schedule Site Visit
+                    </button>
+                </div>
+            </div>
 
             <Footer />
         </main>

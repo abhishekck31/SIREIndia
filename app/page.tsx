@@ -8,6 +8,7 @@ import { SandalwoodSection } from "@/components/home/SandalwoodSection";
 import { CoffeeSection } from "@/components/home/CoffeeSection";
 import { LayoutsSection } from "@/components/home/LayoutsSection";
 import { SectionTransitionCTA } from "@/components/home/SectionTransitionCTA";
+import { InvestorCTA } from "@/components/home/InvestorCTA";
 import { ArrowRight, Sprout } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -32,12 +33,12 @@ export default function Home() {
       <Navbar />
 
       {/* 1. HERO SECTION - Card Logic */}
-      <section className="relative rounded-[2.5rem] shadow-sm mx-4 mt-24 mb-4 pt-20 pb-20 md:pt-32 md:pb-24 px-6 overflow-hidden">
+      <section className="relative rounded-[2.5rem] shadow-sm mx-4 mt-24 mb-4 pt-10 pb-10 md:pt-20 md:pb-16 px-6 overflow-hidden">
         {/* Background Image & Overlay */}
         <div className="absolute inset-0 z-0">
           <img
-            src="/heroimage.png"
-            alt="Hero Background"
+            src="/sandalwood-hero-bg.png"
+            alt="Sandalwood Plantation Hero Background"
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-black/40" />
@@ -48,7 +49,7 @@ export default function Home() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="text-5xl md:text-7xl lg:text-9xl font-bold tracking-tight text-white leading-[1.05]"
+            className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.05]"
           >
             Own a Slice of
             <span className="block text-white/70">Eternal Nature.</span>
@@ -187,6 +188,8 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <InvestorCTA />
 
       <Footer />
     </main>

@@ -28,8 +28,8 @@
 
     :root {
         /* Brand Colors - STRICT: White, Black, Orange */
-        /* Primary Orange: Vibrant, used for CTAs only */
-        --primary: 24 95% 53%;
+        /* Primary: Soft Gold/Amber (Luxury) */
+        --primary: 38 92% 50%;
         --primary-foreground: 0 0% 100%;
 
         /* Background: Pure White */

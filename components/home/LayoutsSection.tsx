@@ -53,7 +53,7 @@ export function LayoutsSection() {
                                 alt="Development Layout Plan"
                                 className="w-full h-auto object-cover"
                             />
-                            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-8">
+                            {/* <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-8">
                                 <div className="flex items-center gap-4 text-white">
                                     <div className="bg-blue-600 p-3 rounded-xl">
                                         <MapPin className="w-6 h-6" />
@@ -63,7 +63,7 @@ export function LayoutsSection() {
                                         <p className="text-xl font-bold">North Bangalore Growth Corridor</p>
                                     </div>
                                 </div>
-                            </div>
+                            </div> */}
                         </motion.div>
 
                         {/* Floating Detail Card */}

@@ -8,6 +8,7 @@ import { SandalwoodSection } from "@/components/home/SandalwoodSection";
 import { CoffeeSection } from "@/components/home/CoffeeSection";
 import { LayoutsSection } from "@/components/home/LayoutsSection";
 import { SectionTransitionCTA } from "@/components/home/SectionTransitionCTA";
+import { VisionMissionSection } from "@/components/home/VisionMissionSection";
 import { InvestorCTA } from "@/components/home/InvestorCTA";
 import { ArrowRight, Sprout } from "lucide-react";
 import Link from "next/link";
@@ -33,23 +34,23 @@ export default function Home() {
       <Navbar />
 
       {/* 1. HERO SECTION - Card Logic */}
-      <section className="relative rounded-[2.5rem] shadow-sm mx-4 mt-24 mb-4 pt-10 pb-10 md:pt-20 md:pb-16 px-6 overflow-hidden">
+      <section className="relative rounded-[2.5rem] shadow-sm mx-4 mt-24 mb-4 px-6 overflow-hidden min-h-[calc(100vh-7rem)] flex flex-col justify-center">
         {/* Background Image & Overlay */}
         <div className="absolute inset-0 z-0">
           <img
             src="/sandalwood-hero-bg.png"
-            alt="Sandalwood Plantation Hero Background"
+            alt="Sandalwood & Coffee Plantation Hero Background"
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-black/40" />
         </div>
 
-        <div className="max-w-screen-2xl mx-auto text-center space-y-8 relative z-10">
+        <div className="max-w-screen-2xl mx-auto text-center space-y-8 relative z-10 w-full">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.05]"
+            className="text-4xl md:text-6xl lg:text-8xl font-bold tracking-tight text-white leading-[1.05]"
           >
             Own a Slice of
             <span className="block text-white/70">Eternal Nature.</span>
@@ -59,9 +60,9 @@ export default function Home() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-            className="text-lg md:text-xl text-neutral-200 max-w-2xl mx-auto leading-relaxed font-light"
+            className="text-lg md:text-2xl text-stone-200 max-w-3xl mx-auto leading-relaxed font-light"
           >
-            Managed high-yield food forests and luxury farm plots near Bangalore.
+            Managed high-yield coffee estates, sandalwood forests, and luxury farm plots.
             A tax-free asset class designed for the modern investor.
           </motion.p>
 
@@ -71,12 +72,12 @@ export default function Home() {
             transition={{ duration: 0.8, delay: 0.4, ease: "easeOut" }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-8"
           >
-            <div className="bg-white/10 backdrop-blur-md border border-white/20 p-6 rounded-2xl max-w-lg mx-auto mt-8 text-left">
+            <div className="bg-white/10 backdrop-blur-md border border-white/20 p-8 rounded-3xl max-w-xl mx-auto mt-8 text-left shadow-2xl">
               <span className="inline-block px-3 py-1 bg-amber-500 text-white text-[10px] font-bold uppercase tracking-widest rounded-full mb-3">
                 Upcoming Project
               </span>
-              <h3 className="text-2xl font-bold text-white mb-1">Sire Gandha Vana</h3>
-              <p className="text-neutral-300 text-sm mb-4">Sandalwood Farm, Madhugiri TQ, Tumkur Dist</p>
+              <h3 className="text-3xl font-bold text-white mb-2">Sire Gandha Vana & Coffee Deck</h3>
+              <p className="text-stone-300 text-base mb-6">Sandalwood & Coffee Estate, Madhugiri TQ, Tumkur Dist</p>
 
               <Link
                 href="/contact"
@@ -92,6 +93,7 @@ export default function Home() {
       <SandalwoodSection />
       <CoffeeSection />
       <LayoutsSection />
+      <VisionMissionSection />
       <SectionTransitionCTA />
 
       {/* 3. VISUAL PROOF & GALLERY - Horizontal Scroll Lock */}

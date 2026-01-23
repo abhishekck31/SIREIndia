@@ -40,12 +40,12 @@ export function SandalwoodSection() {
         >
             {/* Background - Soft wind movement effect could be achieved with a video or animated SVG. 
           For now, using a subtle gradient/image with parallax */}
-            <div className="absolute inset-0 z-0 opacity-40">
+            <div className="absolute inset-0 z-0">
                 <motion.div
-                    className="absolute inset-0 bg-[url('/assets/images/sandalwood-plantation.png')] bg-cover bg-center"
+                    className="absolute inset-0 bg-[url('/sandalwood.png')] bg-cover bg-center"
                     style={{ y }}
                 />
-                <div className="absolute inset-0 bg-stone-900/80" />
+                <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/70 to-black/30" />
             </div>
 
             <div className="container mx-auto px-4 md:px-6 relative z-10">
@@ -57,7 +57,7 @@ export function SandalwoodSection() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
                             transition={{ duration: 0.8 }}
-                            className="text-4xl md:text-7xl font-bold font-heading text-amber-500"
+                            className="text-4xl md:text-7xl font-bold font-heading text-amber-500 drop-shadow-md"
                         >
                             Grow Wealth That Ages Like Legacy
                         </motion.h2>
@@ -67,7 +67,7 @@ export function SandalwoodSection() {
                             whileInView={{ opacity: 1 }}
                             viewport={{ once: true }}
                             transition={{ delay: 0.3, duration: 0.8 }}
-                            className="text-2xl font-light text-stone-300"
+                            className="text-2xl font-light text-white drop-shadow-md"
                         >
                             Premium Managed Sandalwood Plantations with Assured Care & Legal Ownership
                         </motion.h3>
@@ -77,7 +77,7 @@ export function SandalwoodSection() {
                             whileInView={{ opacity: 1 }}
                             viewport={{ once: true }}
                             transition={{ delay: 0.5, duration: 1 }}
-                            className="prose prose-invert prose-lg text-stone-400"
+                            className="prose prose-invert prose-lg text-stone-100"
                         >
                             <p>
                                 Sandalwood is not just a tree—it is a rare appreciating natural asset.
@@ -117,7 +117,7 @@ export function SandalwoodSection() {
                                 whileInView={{ opacity: 1, scale: 1 }}
                                 viewport={{ once: true }}
                                 transition={{ delay: 0.4 + (idx * 0.2), type: "spring" }}
-                                className="bg-stone-800/50 backdrop-blur-sm border border-stone-700 p-8 rounded-3xl hover:bg-stone-800 transition-colors group"
+                                className="bg-stone-900/80 backdrop-blur-md border border-stone-700/50 p-8 rounded-3xl hover:bg-stone-900 transition-colors group shadow-lg"
                             >
                                 <div className="text-amber-500 mb-4 group-hover:scale-110 transition-transform duration-300">
                                     {feature.icon}

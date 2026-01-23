@@ -76,8 +76,8 @@ export default function Home() {
               <span className="inline-block px-3 py-1 bg-amber-500 text-white text-[10px] font-bold uppercase tracking-widest rounded-full mb-3">
                 Upcoming Project
               </span>
-              <h3 className="text-3xl font-bold text-white mb-2">Sire Gandha Vana & Coffee Deck</h3>
-              <p className="text-stone-300 text-base mb-6">Sandalwood & Coffee Estate, Madhugiri TQ, Tumkur Dist</p>
+              <h3 className="text-3xl font-bold text-white mb-2">Sire Gandha Vana</h3>
+              <p className="text-stone-300 text-base mb-6">Sandalwood Plantation, Madhugiri TQ, Tumkur Dist</p>
 
               <Link
                 href="/contact"

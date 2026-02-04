@@ -1,138 +1,199 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { PageRoot, HeroBlock, SectionBlock, SectionHeader } from "@/components/ui/layout-primitives";
-import { Briefcase, Hammer, Ruler, ShieldAlert, Waves, Users } from "lucide-react";
+import {
+    Droplets,
+    Scan,
+    ShieldCheck,
+    Route,
+    HardHat,
+    Sprout,
+    Scale
+} from "lucide-react";
 
 export default function LegacyPage() {
+    const technicalFeatures = [
+        {
+            icon: <Droplets className="w-8 h-8 text-blue-500" />,
+            title: "Hydro-Engineering",
+            desc: "Scientific water catchment and pressurized irrigation systems."
+        },
+        {
+            icon: <Scan className="w-8 h-8 text-amber-500" />,
+            title: "Precision Surveying",
+            desc: "DGPS and Drone-based contour mapping for optimal planting."
+        },
+        {
+            icon: <ShieldCheck className="w-8 h-8 text-green-500" />,
+            title: "Biosecurity Layer",
+            desc: "Military-grade solar fencing and subterranean wildlife barriers."
+        },
+        {
+            icon: <Route className="w-8 h-8 text-stone-500" />,
+            title: "Civil Integration",
+            desc: "All-weather internal roads and concrete drainage as standard."
+        },
+    ];
+
+    const team = [
+        {
+            name: "Raja Reddy",
+            role: "Managing Director",
+            desc: "Civil Engineer with 22 years of experience in mega-infrastructure projects.",
+            icon: <HardHat className="w-10 h-10 text-stone-700" />
+        },
+        {
+            name: "Lohith Reddy",
+            role: "Chief Agronomist",
+            desc: "PhD in Forestry, specializing in Sandalwood heartwood induction.",
+            icon: <Sprout className="w-10 h-10 text-green-700" />
+        },
+        {
+            name: "Vinay Reddy",
+            role: "Legal Counsel",
+            desc: "Expert in Karnataka Land Revenue Act and agricultural conveyancing.",
+            icon: <Scale className="w-10 h-10 text-amber-700" />
+        }
+    ];
+
     return (
-        <PageRoot>
+        <main className="min-h-screen bg-stone-50">
             <Navbar />
 
-            {/* Hero */}
-            <HeroBlock
-                title={
-                    <>
-                        Built on <br />
-                        <span className="text-orange-600 block mt-2">Concrete.</span>
-                    </>
-                }
-                subtitle="Before we managed forests, we built cities. 20 years of civil infrastructure excellence, now channeled into agricultural asset creation."
-                className="bg-black text-white"
-            />
+            <section className="pt-32 pb-24 px-4 md:px-8">
+                <div className="container mx-auto max-w-6xl">
 
-            {/* Genesis Story */}
-            <SectionBlock>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-                    <div className="relative">
-                        <img
-                            src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?q=80&w=2000&auto=format&fit=crop"
-                            alt="Construction Site"
-                            className="rounded-[2.5rem] shadow-2xl w-full"
-                        />
+                    {/* 1. Origin Story Section */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center mb-24">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.8 }}
+                        >
+                            <span className="inline-block px-3 py-1 bg-stone-200 text-stone-600 text-[10px] font-bold uppercase tracking-widest rounded-full mb-4">
+                                The Genesis of SIRE India
+                            </span>
+                            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6 text-stone-900 leading-tight">
+                                From Concrete <br />to <span className="text-amber-600">Canopy.</span>
+                            </h1>
+                            <div className="space-y-6 text-xl text-stone-600 leading-relaxed font-light">
+                                <p>
+                                    SIRE India began as a Tier-1 infrastructure contracting firm. We have executed over <strong className="text-stone-900 font-semibold">200+ km</strong> of national highways, massive irrigation canals, and industrial layouts.
+                                </p>
+                                <p>
+                                    We realized that the same engineering discipline used to build highways—precision, soil mechanics, and water engineering—was missing in the farmland sector.
+                                </p>
+                                <p className="font-medium text-stone-800">
+                                    We pivoted to apply our civil engineering DNA to biological asset management.
+                                </p>
+                            </div>
+
+                            {/* Stats */}
+                            <div className="flex gap-12 mt-12 pt-8 border-t border-stone-200">
+                                <div>
+                                    <h4 className="text-4xl font-bold text-stone-900">20+</h4>
+                                    <span className="text-sm font-semibold uppercase tracking-wider text-stone-500">Years Civil Excellence</span>
+                                </div>
+                                <div>
+                                    <h4 className="text-4xl font-bold text-stone-900">₹500 <span className="text-2xl">Cr+</span></h4>
+                                    <span className="text-sm font-semibold uppercase tracking-wider text-stone-500">Projects Delivered</span>
+                                </div>
+                            </div>
+                        </motion.div>
+
+                        {/* Right Side Visual/Abstract */}
+                        <motion.div
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            whileInView={{ opacity: 1, scale: 1 }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.8 }}
+                            className="relative h-[600px] w-full bg-stone-200 rounded-[2.5rem] overflow-hidden shadow-2xl"
+                        >
+                            <img
+                                src="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?q=80&w=1600&auto=format&fit=crop"
+                                alt="Civil Engineering Meets Nature"
+                                className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-1000"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-stone-900/90 via-stone-900/20 to-transparent flex items-end p-10">
+                                <p className="text-white font-medium text-2xl max-w-xs">"Engineering Precision. Biological Growth."</p>
+                            </div>
+                        </motion.div>
                     </div>
-                    <div>
-                        <SectionHeader
-                            title="From Concrete to Canopy."
-                            subtitle="The Genesis of SIRE India"
-                        />
-                        <div className="space-y-6 text-neutral-500 text-lg leading-relaxed font-light mt-8">
-                            <p>
-                                SIRE India began as a Tier-1 infrastructure contracting firm. We have executed over <strong>200+ km of national highways</strong>, massive irrigation canals, and industrial layouts.
-                            </p>
-                            <p>
-                                We realized that the same engineering discipline used to build highways—precision, soil mechanics, and water engineering—was missing in the farmland sector. We pivoted to apply our <strong>civil engineering DNA</strong> to biological asset management.
-                            </p>
-                        </div>
 
-                        <div className="grid grid-cols-2 gap-6 mt-8">
-                            <div className="p-6 bg-neutral-50 rounded-xl text-center">
-                                <Hammer className="h-8 w-8 text-orange-600 mb-2 mx-auto" />
-                                <p className="font-bold text-2xl text-black">20 Years</p>
-                                <p className="text-xs text-neutral-400 uppercase tracking-widest">Civil Excellence</p>
-                            </div>
-                            <div className="p-6 bg-neutral-50 rounded-xl text-center">
-                                <Briefcase className="h-8 w-8 text-orange-600 mb-2 mx-auto" />
-                                <p className="font-bold text-2xl text-black">₹500 Cr+</p>
-                                <p className="text-xs text-neutral-400 uppercase tracking-widest">Projects Delivered</p>
-                            </div>
+
+                    {/* 2. The Engineered Estate */}
+                    <div className="mb-32">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            className="text-center mb-16"
+                        >
+                            <h2 className="text-4xl font-bold text-stone-900 mb-4">The Engineered Estate</h2>
+                            <p className="text-stone-500 text-xl font-light">Applying civil engineering rigor to agriculture.</p>
+                        </motion.div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                            {technicalFeatures.map((feature, idx) => (
+                                <motion.div
+                                    key={idx}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true }}
+                                    transition={{ delay: idx * 0.1, duration: 0.5 }}
+                                    className="bg-white p-8 rounded-3xl shadow-sm border border-stone-100 hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
+                                >
+                                    <div className="mb-6 bg-stone-50 w-16 h-16 rounded-2xl flex items-center justify-center">
+                                        {feature.icon}
+                                    </div>
+                                    <h4 className="font-bold text-xl text-stone-900 mb-2">{feature.title}</h4>
+                                    <p className="text-stone-600 text-base leading-relaxed">{feature.desc}</p>
+                                </motion.div>
+                            ))}
                         </div>
                     </div>
-                </div>
-            </SectionBlock>
 
-            {/* The Engineering Advantage (Pillars) */}
-            <SectionBlock id="advantage">
-                <SectionHeader title="The Engineered Estate" subtitle="Applying civil engineering rigor to agriculture." />
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                    {[
-                        { icon: <Waves className="h-6 w-6" />, title: "Hydro-Engineering", desc: "Scientific water catchment and pressurized irrigation systems." },
-                        { icon: <Ruler className="h-6 w-6" />, title: "Precision Surveying", desc: "DGPS and Drone-based contour mapping for optimal planting." },
-                        { icon: <ShieldAlert className="h-6 w-6" />, title: "Biosecurity Layer", desc: "Military-grade solar fencing and subterranean wildlife barriers." },
-                        { icon: <Hammer className="h-6 w-6" />, title: "Civil Integration", desc: "All-weather internal roads and concrete drainage as standard." }
-                    ].map((item, i) => (
-                        <div key={i} className="bg-neutral-50 p-8 rounded-[2rem] border border-neutral-100 hover:bg-white hover:shadow-lg transition-all text-center">
-                            <div className="h-12 w-12 bg-white flex items-center justify-center rounded-xl text-orange-600 mb-6 mx-auto shadow-sm">
-                                {item.icon}
-                            </div>
-                            <h3 className="text-lg font-bold mb-3 text-black">{item.title}</h3>
-                            <p className="text-neutral-500 text-sm font-light leading-relaxed">{item.desc}</p>
+                    {/* 3. The Architects (Team) */}
+                    <div className="max-w-5xl mx-auto">
+                        <motion.div
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            className="text-center mb-16"
+                        >
+                            <h2 className="text-4xl font-bold text-stone-900 mb-4">The Architects</h2>
+                            <p className="text-stone-500 text-xl font-light">Led by veterans in infrastructure and agronomy.</p>
+                        </motion.div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                            {team.map((member, idx) => (
+                                <motion.div
+                                    key={idx}
+                                    initial={{ opacity: 0, scale: 0.9 }}
+                                    whileInView={{ opacity: 1, scale: 1 }}
+                                    viewport={{ once: true }}
+                                    transition={{ delay: idx * 0.1, duration: 0.5 }}
+                                    className="bg-white rounded-[2.5rem] p-10 text-center border border-stone-100 shadow-sm relative overflow-hidden group hover:border-amber-200 transition-colors"
+                                >
+                                    <div className="absolute top-0 left-0 w-full h-1 bg-stone-100 group-hover:bg-amber-500 transition-colors"></div>
+                                    <div className="mx-auto mb-8 bg-stone-50 w-28 h-28 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                                        {member.icon}
+                                    </div>
+                                    <h4 className="text-2xl font-bold text-stone-900 mb-1">{member.name}</h4>
+                                    <span className="text-amber-600 font-bold text-xs uppercase tracking-widest mb-6 block">{member.role}</span>
+                                    <p className="text-stone-500 text-base leading-relaxed">{member.desc}</p>
+                                </motion.div>
+                            ))}
                         </div>
-                    ))}
-                </div>
-            </SectionBlock>
+                    </div>
 
-            {/* Leadership */}
-            <SectionBlock id="leadership">
-                <SectionHeader title="The Architects" subtitle="Led by veterans in infrastructure and agronomy." />
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    {[
-                        {
-                            name: "Raja Reddy",
-                            role: "Managing Director",
-                            desc: "Civil Engineer with 22 years of experience in mega-infrastructure projects.",
-                            image: "/assets/images/user-upload-wood.png" // User uploaded image
-                        },
-                        {
-                            name: "Lohith Reddy",
-                            role: "Chief Agronomist",
-                            desc: "PhD in Forestry, specializing in Sandalwood heartwood induction."
-                        },
-                        {
-                            name: "Vinay Reddy",
-                            role: "Legal Counsel",
-                            desc: "Expert in Karnataka Land Revenue Act and agricultural conveyancing."
-                        }
-                    ].map((leader, i) => (
-                        <div key={i} className="bg-neutral-50 p-10 rounded-[2.5rem] border border-neutral-100 hover:bg-white hover:shadow-xl transition-all text-center group">
-                            <div className="w-32 h-32 mx-auto bg-white rounded-full mb-8 overflow-hidden flex items-center justify-center border-4 border-white shadow-sm ring-1 ring-neutral-100">
-                                {leader.image ? (
-                                    <img src={leader.image} alt={leader.name} className="w-full h-full object-cover" />
-                                ) : (
-                                    <Users className="h-10 w-10 text-neutral-300" />
-                                )}
-                            </div>
-                            <h4 className="text-2xl font-bold text-black mb-2">{leader.name}</h4>
-                            <p className="text-orange-600 text-xs font-bold uppercase tracking-widest mb-6">{leader.role}</p>
-                            <p className="text-neutral-500 font-light leading-relaxed">{leader.desc}</p>
-                        </div>
-                    ))}
                 </div>
-            </SectionBlock>
-
-            {/* Certificate/Awards Strip */}
-            <div className="py-16 bg-black overflow-hidden">
-                <div className="container mx-auto px-6 flex flex-wrap justify-center md:justify-between items-center gap-8">
-                    {["ISO 9001:2015", "CREDAI Member", "Karnataka Govt Contractor Class I", "Organic Certified"].map((cert, i) => (
-                        <span key={i} className="text-neutral-500 font-bold uppercase tracking-widest text-xs md:text-sm hover:text-white transition-colors cursor-default">
-                            {cert}
-                        </span>
-                    ))}
-                </div>
-            </div>
+            </section>
 
             <Footer />
-        </PageRoot>
+        </main>
     );
 }

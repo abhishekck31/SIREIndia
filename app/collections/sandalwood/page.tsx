@@ -4,7 +4,7 @@ import { HeroSection } from "@/components/home/HeroSection";
 import { PreLaunchOffer } from "@/components/home/PreLaunchOffer";
 import { WhySandalwood } from "@/components/home/WhySandalwood";
 import { ReturnsTimeline } from "@/components/home/ReturnsTimeline";
-import { ROICalculator } from "@/components/home/ROICalculator";
+import { InvestmentDetails } from "@/components/home/InvestmentDetails";
 import { MasterPlan } from "@/components/home/MasterPlan";
 import { AmenitiesAndHighlights } from "@/components/home/Amenities";
 import { TrustFooter } from "@/components/home/TrustFooter";
@@ -27,7 +27,7 @@ export default function SandalwoodPage() {
             <ReturnsTimeline />
 
             {/* 5. ROI & Returns */}
-            <ROICalculator />
+            <InvestmentDetails />
 
             {/* 6. Master Plan & Location */}
             <MasterPlan />

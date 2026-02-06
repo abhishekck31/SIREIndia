@@ -3,6 +3,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { TreeDeciduous, TrendingUp, ShieldCheck, Sprout } from "lucide-react";
 import { useRef } from "react";
+import { InvestmentDetails } from "./InvestmentDetails";
 
 export function SandalwoodSection() {
     const containerRef = useRef<HTMLDivElement>(null);
@@ -127,6 +128,11 @@ export function SandalwoodSection() {
                         ))}
                     </div>
 
+                </div>
+
+                {/* Investment & ROI Dashboard */}
+                <div className="mt-16 md:mt-24">
+                    <InvestmentDetails />
                 </div>
             </div>
         </section>

@@ -10,6 +10,7 @@ import { LayoutsSection } from "@/components/home/LayoutsSection";
 import { SectionTransitionCTA } from "@/components/home/SectionTransitionCTA";
 import { VisionMissionSection } from "@/components/home/VisionMissionSection";
 import { InvestorCTA } from "@/components/home/InvestorCTA";
+
 import { ArrowRight, Sprout } from "lucide-react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -91,6 +92,7 @@ export default function Home() {
       </section>
 
       <SandalwoodSection />
+
       <CoffeeSection />
       <LayoutsSection />
       <VisionMissionSection />

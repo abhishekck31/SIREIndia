@@ -121,7 +121,7 @@ export default function ManagedServicesPage() {
                             { q: "Can non-farmers buy agricultural land in Karnataka?", a: "Yes. As per the 2020 Amendment to the Karnataka Land Reforms Act, any Indian citizen, institution, or trust can now purchase agricultural land." },
                             { q: "Is the agricultural income really tax-free?", a: "Yes. Under Section 10(1) of the Income Tax Act, 1961, agricultural income is completely exempt from tax in India." },
                             { q: "Can I build a farmhouse on my plot?", a: "Yes. You are allowed to build a farm structure (farmhouse) up to a certain percentage of the land area as per local panchayat norms." },
-                            { q: "Who manages the labor and harvesting?", a: "SIRE India handles all labor recruitment, management, and harvesting operations. You receive regular updates via the dashboard." },
+                            { q: "Who manages the labor and harvesting?", a: "SIRE INDIA INFRA TECH handles all labor recruitment, management, and harvesting operations. You receive regular updates via the dashboard." },
                             { q: "What is the exit strategy?", a: "Land appreciates naturally. You can sell the land at any time (secondary market). We also offer buy-back options on specific mature projects." }
                         ].map((faq, i) => (
                             <div key={i} className="bg-white rounded-2xl p-6 border border-slate-200">

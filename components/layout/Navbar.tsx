@@ -69,7 +69,7 @@ export function Navbar() {
                         <div className="relative h-10 w-auto aspect-[3/1]">
                             <Image
                                 src="/SIRELOGO.JPG"
-                                alt="SIRE India Logo"
+                                alt="SIRE INDIA INFRA TECH Logo"
                                 fill
                                 className="object-contain object-left"
                                 priority

@@ -37,11 +37,11 @@ export default function ContactPage() {
                                 <div>
                                     <h4 className="font-bold text-lg mb-2 text-black">Regional Office</h4>
                                     <p className="text-neutral-500 leading-relaxed max-w-xs mb-6">
-                                        36/6, Veerabhadreshwara Complex, Kadabagere Post, Dasanapura Hobli, Bangalore 562130
+                                        36/6, Veerabhadreshwara Complex, Byandahalli Village, Dasanapura Hobli, Bengaluru-562130
                                     </p>
                                     <h4 className="font-bold text-lg mb-2 text-black">Branch Office</h4>
                                     <p className="text-neutral-500 leading-relaxed max-w-xs">
-                                        Ground Floor, Sri Ram Layout, Anekal, Opp Indian Oil Petrol Bunk, Chandapura to Anekal Main Road, Anekal Taluk, Bangalore - 562106
+                                        Ground Floor, Srirama Layout, Opp IOC Petrol Bunk, Chandapur Road, Anekal-562106
                                     </p>
                                 </div>
                             </div>
@@ -56,14 +56,13 @@ export default function ContactPage() {
                                     <div className="text-neutral-500 leading-relaxed space-y-2">
                                         <div className="flex flex-col">
                                             <span className="font-bold text-xs uppercase tracking-wider text-neutral-300">Regional</span>
-                                            <span>+91 88808 39766 (WhatsApp)</span>
-                                            <span>+91 99453 19231</span>
+                                            <span>+91 88808 39766</span>
                                             <span>+91 63666 18456</span>
-                                            <span>+91 90087 51005</span>
                                         </div>
                                         <div className="flex flex-col pt-2">
                                             <span className="font-bold text-xs uppercase tracking-wider text-neutral-300">Branch</span>
-                                            <span>+91 90366 20558</span>
+                                            <span>+91 98457 55602</span>
+                                            <span>+91 88808 39766</span>
                                         </div>
                                     </div>
                                 </div>

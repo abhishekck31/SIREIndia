@@ -17,7 +17,7 @@ export function Footer() {
         <MinimalFooter
             className="bg-slate-950 border-white/5 text-slate-300"
             brandDetails={{
-                title: "SIRE India",
+                title: "SIRE INDIA INFRA TECH",
                 description: "Redefining agricultural investment through managed farmlands, sandalwood plantations, and premium coffee estates. Secure your legacy with sustainable assets."
             }}
             socials={
@@ -45,28 +45,27 @@ export function Footer() {
                     title: "Regional Office",
                     links: [
                         {
-                            label: <span className="block leading-relaxed">36/6, Veerabhadreshwara Complex, Kadabagere Post, Dasanapura Hobli, Bangalore 562130</span>,
+                            label: <span className="block leading-relaxed">36/6, Veerabhadreshwara Complex, Byandahalli Village, Dasanapura Hobli, Bengaluru-562130</span>,
                             href: "#"
                         },
                         { label: "info@sireindia.com", href: "mailto:info@sireindia.com" },
-                        { label: "+91 88808 39766 (WhatsApp)", href: "https://wa.me/918880839766" },
-                        { label: "+91 99453 19231", href: "tel:+919945319231" },
+                        { label: "+91 88808 39766", href: "tel:+918880839766" },
                         { label: "+91 63666 18456", href: "tel:+916366618456" },
-                        { label: "+91 90087 51005", href: "tel:+919008751005" },
                     ]
                 },
                 {
                     title: "Branch Office (Anekal)",
                     links: [
                         {
-                            label: <span className="block leading-relaxed">Ground Floor, Sri Ram Layout, Anekal, Opp Indian Oil Petrol Bunk, Chandapura to Anekal Main Road, Near Vijaya Nursing Home, Anekal Taluk, Bangalore - 562106</span>,
+                            label: <span className="block leading-relaxed">Ground Floor, Srirama Layout, Opp IOC Petrol Bunk, Chandapur Road, Anekal-562106</span>,
                             href: "#"
                         },
-                        { label: "+91 90366 20558", href: "tel:+919036620558" },
+                        { label: "+91 98457 55602", href: "tel:+919845755602" },
+                        { label: "+91 88808 39766", href: "tel:+918880839766" },
                     ]
                 }
             ]}
-            copyright={`© ${new Date().getFullYear()} SIRE India. All Rights Reserved.`}
+            copyright={`© ${new Date().getFullYear()} SIRE INDIA INFRA TECH. All Rights Reserved.`}
             bottomLinks={[
                 { label: "Privacy Policy", href: "/privacy" },
                 { label: "Terms of Service", href: "/terms" }

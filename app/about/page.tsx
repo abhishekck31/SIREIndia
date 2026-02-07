@@ -37,7 +37,7 @@ export default function AboutPage() {
                         </div>
                         <div className="space-y-6 text-neutral-600 text-lg leading-relaxed font-light">
                             <p>
-                                At SIRE India, we believe that land is the only asset that truly lasts. However, true value is unlocked only through professional management and scientific stewardship.
+                                At SIRE INDIA INFRA TECH, we believe that land is the only asset that truly lasts. However, true value is unlocked only through professional management and scientific stewardship.
                             </p>
                             <p>
                                 We create thriving ecosystems where sandalwood plantations and coffee estates flourish under expert care, providing our investors with not just financial returns, but a tangible connection to nature and a legacy for their children.

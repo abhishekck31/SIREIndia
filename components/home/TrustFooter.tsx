@@ -17,7 +17,7 @@ export const TrustFooter = () => {
                         <span className="text-emerald-400">Invest in Happiness.</span>
                     </h2>
                     <p className="text-lg text-emerald-200/80 max-w-xl mx-auto">
-                        Join hundreds of happy families who have secured their legacy with SIRE.
+                        Join hundreds of happy families who have secured their legacy with SIRE INDIA INFRA TECH.
                     </p>
 
                     <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -49,17 +49,17 @@ export const TrustFooter = () => {
                     <div>
                         <h4 className="font-bold text-emerald-400 mb-4 uppercase tracking-wider text-sm">Regional Office</h4>
                         <p className="text-stone-300 text-sm leading-relaxed">
-                            SIRE Infra Tech,<br />
-                            Heavy machine complex,<br />
-                            Beside old bus stand,<br />
-                            Madhugiri, Tumakuru District.
+                            36/6, Veerabhadreshwara Complex,<br />
+                            Byandahalli Village, Dasanapura Hobli,<br />
+                            Bengaluru-562130
                         </p>
                     </div>
                     <div>
                         <h4 className="font-bold text-emerald-400 mb-4 uppercase tracking-wider text-sm">Branch Office</h4>
                         <p className="text-stone-300 text-sm leading-relaxed">
-                            Yelahanka New Town,<br />
-                            Bangalore, Karnataka.
+                            Ground Floor, Srirama Layout,<br />
+                            Opp IOC Petrol Bunk, Chandapur Road,<br />
+                            Anekal-562106
                         </p>
                     </div>
                     <div>
@@ -79,7 +79,7 @@ export const TrustFooter = () => {
                 </div>
 
                 <div className="text-center text-emerald-900/40 text-sm font-bold uppercase tracking-widest">
-                    SIRE Gandha Vana © {new Date().getFullYear()}
+                    SIRE INDIA INFRA TECH © {new Date().getFullYear()}
                 </div>
 
             </div>

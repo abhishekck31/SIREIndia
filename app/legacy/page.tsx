@@ -74,14 +74,14 @@ export default function LegacyPage() {
                             transition={{ duration: 0.8 }}
                         >
                             <span className="inline-block px-3 py-1 bg-stone-200 text-stone-600 text-[10px] font-bold uppercase tracking-widest rounded-full mb-4">
-                                The Genesis of SIRE India
+                                The Genesis of SIRE INDIA INFRA TECH
                             </span>
                             <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6 text-stone-900 leading-tight">
                                 From Concrete <br />to <span className="text-amber-600">Canopy.</span>
                             </h1>
                             <div className="space-y-6 text-xl text-stone-600 leading-relaxed font-light">
                                 <p>
-                                    SIRE India began as a Tier-1 infrastructure contracting firm. We have executed over <strong className="text-stone-900 font-semibold">200+ km</strong> of national highways, massive irrigation canals, and industrial layouts.
+                                    SIRE INDIA INFRA TECH began as a Tier-1 infrastructure contracting firm. We have executed over <strong className="text-stone-900 font-semibold">200+ km</strong> of national highways, massive irrigation canals, and industrial layouts.
                                 </p>
                                 <p>
                                     We realized that the same engineering discipline used to build highways—precision, soil mechanics, and water engineering—was missing in the farmland sector.

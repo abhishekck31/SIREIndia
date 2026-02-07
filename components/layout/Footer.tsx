@@ -51,6 +51,7 @@ export function Footer() {
                         { label: "info@sireindia.com", href: "mailto:info@sireindia.com" },
                         { label: "+91 88808 39766", href: "tel:+918880839766" },
                         { label: "+91 63666 18456", href: "tel:+916366618456" },
+                        { label: "+91 90087 51005", href: "tel:+919008751005" },
                     ]
                 },
                 {

@@ -58,6 +58,7 @@ export default function ContactPage() {
                                             <span className="font-bold text-xs uppercase tracking-wider text-neutral-300">Regional</span>
                                             <span>+91 88808 39766</span>
                                             <span>+91 63666 18456</span>
+                                            <span>+91 90087 51005</span>
                                         </div>
                                         <div className="flex flex-col pt-2">
                                             <span className="font-bold text-xs uppercase tracking-wider text-neutral-300">Branch</span>

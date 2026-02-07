@@ -4,8 +4,29 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { PageRoot, HeroBlock, SectionBlock } from "@/components/ui/layout-primitives";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { useState } from "react";
 
 export default function ContactPage() {
+    const [formData, setFormData] = useState({
+        firstName: "",
+        lastName: "",
+        phone: "",
+        interest: "Sandalwood Investment"
+    });
+
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleSubmit = (e: React.FormEvent) => {
+        e.preventDefault();
+        const text = `*Legacy Investment Enquiry*\n\n*Name:* ${formData.firstName} ${formData.lastName}\n*Phone:* ${formData.phone}\n*Interest:* ${formData.interest}`;
+        const phoneNumber = "916366618456";
+        const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(text)}`;
+        window.open(url, "_blank");
+    };
+
     return (
         <PageRoot>
             <Navbar />
@@ -102,31 +123,60 @@ export default function ContactPage() {
                     {/* Form */}
                     <div className="bg-neutral-50 p-8 md:p-12 rounded-[2.5rem] border border-neutral-100">
                         <h3 className="text-2xl font-bold tracking-tight text-black mb-8">Request Callback</h3>
-                        <form className="space-y-6">
+                        <form onSubmit={handleSubmit} className="space-y-6">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
                                     <label className="text-xs font-bold uppercase tracking-widest text-neutral-400">First Name</label>
-                                    <input type="text" className="w-full px-4 py-4 rounded-xl border border-neutral-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none bg-white text-black" placeholder="John" />
+                                    <input
+                                        type="text"
+                                        name="firstName"
+                                        value={formData.firstName}
+                                        onChange={handleChange}
+                                        className="w-full px-4 py-4 rounded-xl border border-neutral-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none bg-white text-black"
+                                        placeholder="John"
+                                        required
+                                    />
                                 </div>
                                 <div className="space-y-2">
                                     <label className="text-xs font-bold uppercase tracking-widest text-neutral-400">Last Name</label>
-                                    <input type="text" className="w-full px-4 py-4 rounded-xl border border-neutral-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none bg-white text-black" placeholder="Doe" />
+                                    <input
+                                        type="text"
+                                        name="lastName"
+                                        value={formData.lastName}
+                                        onChange={handleChange}
+                                        className="w-full px-4 py-4 rounded-xl border border-neutral-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none bg-white text-black"
+                                        placeholder="Doe"
+                                        required
+                                    />
                                 </div>
                             </div>
 
                             <div className="space-y-2">
                                 <label className="text-xs font-bold uppercase tracking-widest text-neutral-400">Phone Number</label>
-                                <input type="tel" className="w-full px-4 py-4 rounded-xl border border-neutral-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none bg-white text-black" placeholder="+91 99999 99999" />
+                                <input
+                                    type="tel"
+                                    name="phone"
+                                    value={formData.phone}
+                                    onChange={handleChange}
+                                    className="w-full px-4 py-4 rounded-xl border border-neutral-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none bg-white text-black"
+                                    placeholder="+91 99999 99999"
+                                    required
+                                />
                             </div>
 
                             <div className="space-y-2">
                                 <label className="text-xs font-bold uppercase tracking-widest text-neutral-400">Interest</label>
                                 <div className="relative">
-                                    <select className="w-full px-4 py-4 rounded-xl border border-neutral-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none bg-white text-black appearance-none">
-                                        <option>Sandalwood Investment</option>
-                                        <option>Managed Coffee Estate</option>
-                                        <option>General Enquiry</option>
-                                        <option>Schedule Site Visit</option>
+                                    <select
+                                        name="interest"
+                                        value={formData.interest}
+                                        onChange={handleChange}
+                                        className="w-full px-4 py-4 rounded-xl border border-neutral-200 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 outline-none bg-white text-black appearance-none"
+                                    >
+                                        <option value="Sandalwood Investment">Sandalwood Investment</option>
+                                        <option value="Managed Coffee Estate">Managed Coffee Estate</option>
+                                        <option value="General Enquiry">General Enquiry</option>
+                                        <option value="Schedule Site Visit">Schedule Site Visit</option>
                                     </select>
                                     <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-neutral-400">
                                         ↓
@@ -134,7 +184,7 @@ export default function ContactPage() {
                                 </div>
                             </div>
 
-                            <button className="w-full bg-black text-white font-bold uppercase tracking-widest py-5 rounded-xl hover:bg-orange-600 transition-colors shadow-lg mt-4">
+                            <button type="submit" className="w-full bg-black text-white font-bold uppercase tracking-widest py-5 rounded-xl hover:bg-orange-600 transition-colors shadow-lg mt-4">
                                 Submit Request
                             </button>
                         </form>

@@ -77,7 +77,7 @@ export default function ManagedServicesPage() {
             </SectionWrapper>
 
             {/* Lifestyle Section */}
-            <SectionWrapper variant="dark" rounded="top" overlap={true} className="pb-32">
+            <SectionWrapper variant="dark" rounded="top" className="pb-32">
                 <div className="absolute inset-0 opacity-40">
                     <img
                         src="https://images.unsplash.com/photo-1500937386664-56d1dfef3854?q=80&w=2000&auto=format&fit=crop"

@@ -10,7 +10,9 @@ import {
     Route,
     HardHat,
     Sprout,
-    Scale
+    Scale,
+    Megaphone,
+    Briefcase
 } from "lucide-react";
 
 export default function LegacyPage() {
@@ -39,22 +41,28 @@ export default function LegacyPage() {
 
     const team = [
         {
-            name: "Raja Reddy",
-            role: "Managing Director",
-            desc: "Civil Engineer with 22 years of experience in mega-infrastructure projects.",
-            icon: <HardHat className="w-10 h-10 text-stone-700" />
-        },
-        {
-            name: "Lohith Reddy",
-            role: "Chief Agronomist",
-            desc: "PhD in Forestry, specializing in Sandalwood heartwood induction.",
+            name: "Prajwal MB Gowda",
+            role: "Sandalwood Agronomist & Consultant",
+            desc: "MSc Botany. Expert in plantation management.",
             icon: <Sprout className="w-10 h-10 text-green-700" />
         },
         {
-            name: "Vinay Reddy",
-            role: "Legal Counsel",
-            desc: "Expert in Karnataka Land Revenue Act and agricultural conveyancing.",
-            icon: <Scale className="w-10 h-10 text-amber-700" />
+            name: "Raja Reddy Sanna Madugala",
+            role: "Managing Director",
+            desc: "6 Years experience in Civil works and Farm land Developments.",
+            icon: <Briefcase className="w-10 h-10 text-stone-700" />
+        },
+        {
+            name: "Lohith M",
+            role: "Marketing Head",
+            desc: "5 Years experience in Land Sourcing And Marketing.",
+            icon: <Megaphone className="w-10 h-10 text-red-500" />
+        },
+        {
+            name: "Sunny Rao",
+            role: "Civil Works Contractor",
+            desc: "6 Years experience in civil construction and execution.",
+            icon: <HardHat className="w-10 h-10 text-amber-600" />
         }
     ];
 
@@ -157,7 +165,7 @@ export default function LegacyPage() {
                     </div>
 
                     {/* 3. The Architects (Team) */}
-                    <div className="max-w-5xl mx-auto">
+                    <div className="max-w-6xl mx-auto">
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
@@ -168,7 +176,7 @@ export default function LegacyPage() {
                             <p className="text-stone-500 text-xl font-light">Led by veterans in infrastructure and agronomy.</p>
                         </motion.div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                             {team.map((member, idx) => (
                                 <motion.div
                                     key={idx}
@@ -176,15 +184,15 @@ export default function LegacyPage() {
                                     whileInView={{ opacity: 1, scale: 1 }}
                                     viewport={{ once: true }}
                                     transition={{ delay: idx * 0.1, duration: 0.5 }}
-                                    className="bg-white rounded-[2.5rem] p-10 text-center border border-stone-100 shadow-sm relative overflow-hidden group hover:border-amber-200 transition-colors"
+                                    className="bg-white rounded-[2rem] p-8 text-center border border-stone-100 shadow-sm relative overflow-hidden group hover:border-amber-200 transition-colors"
                                 >
                                     <div className="absolute top-0 left-0 w-full h-1 bg-stone-100 group-hover:bg-amber-500 transition-colors"></div>
-                                    <div className="mx-auto mb-8 bg-stone-50 w-28 h-28 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
+                                    <div className="mx-auto mb-6 bg-stone-50 w-24 h-24 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
                                         {member.icon}
                                     </div>
-                                    <h4 className="text-2xl font-bold text-stone-900 mb-1">{member.name}</h4>
-                                    <span className="text-amber-600 font-bold text-xs uppercase tracking-widest mb-6 block">{member.role}</span>
-                                    <p className="text-stone-500 text-base leading-relaxed">{member.desc}</p>
+                                    <h4 className="text-xl font-bold text-stone-900 mb-1">{member.name}</h4>
+                                    <span className="text-amber-600 font-bold text-[10px] uppercase tracking-widest mb-4 block">{member.role}</span>
+                                    <p className="text-stone-500 text-sm leading-relaxed">{member.desc}</p>
                                 </motion.div>
                             ))}
                         </div>

@@ -36,6 +36,14 @@ const navLinks = [
         name: "Urban Living",
         href: "/collections/residential",
     },
+    {
+        name: "Plans",
+        href: "#",
+        dropdown: [
+            { name: "Monthly Income Plan", href: "/investment-plans" },
+            { name: "Card Scheme", href: "/card-scheme" },
+        ]
+    },
     { name: "Contact", href: "/contact" },
 ];
 
@@ -65,16 +73,21 @@ export function Navbar() {
             >
                 <div className="flex items-center justify-between">
                     {/* Logo */}
-                    <Link href="/" className="z-50">
-                        <div className="relative h-10 w-auto aspect-[3/1]">
-                            <Image
-                                src="/SIRELOGO.JPG"
-                                alt="SIRE INDIA INFRA TECH Logo"
-                                fill
-                                className="object-contain object-left"
-                                priority
-                            />
-                        </div>
+                    {/* Layout box stays 40px tall (as before) via negative margins,
+                        so the header height is unchanged while the logo renders larger. */}
+                    <Link href="/" className="z-50 flex items-center" aria-label="SIRE India – Home">
+                        <Image
+                            src="/images/sire-india-logo.png"
+                            alt="SIRE India"
+                            width={419}
+                            height={325}
+                            priority
+                            className={cn(
+                                "w-auto object-contain transition-all duration-500",
+                                "h-11 -my-0.5", // mobile: 44px
+                                scrolled ? "md:h-[52px] md:-my-1.5" : "md:h-14 md:-my-2" // desktop: 56px (52px when scrolled)
+                            )}
+                        />
                     </Link>
 
                     {/* Desktop Navigation */}

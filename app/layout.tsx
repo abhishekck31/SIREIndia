@@ -14,6 +14,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://sireindia.com"),
   title: "SIRE India | Premium Agricultural & Real Estate Investments",
   description: "Invest in managed farmlands, sandalwood plantations, and premium coffee estates. Secure, long-term agricultural assets for high-net-worth investors.",
   applicationName: "SIRE India",

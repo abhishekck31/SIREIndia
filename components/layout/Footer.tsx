@@ -35,10 +35,11 @@ export function Footer() {
                 {
                     title: "Quick Links",
                     links: [
-                        { label: "Managed Farmlands", href: "/farmlands" },
-                        { label: "Sandalwood Plantations", href: "/sandalwood" },
-                        { label: "Coffee Estates", href: "/coffee-estates" },
-                        { label: "About Us", href: "/about" },
+                        { label: "Managed Farmlands", href: "/managed-farmlands" },
+                        { label: "Sandalwood Plantations", href: "/collections/sandalwood" },
+                        { label: "Coffee Estates", href: "/collections/coffee" },
+                        { label: "Village Outlet", href: "/village-outlet" },
+                        { label: "Our Legacy", href: "/legacy" },
                         { label: "Contact", href: "/contact" },
                     ]
                 },
@@ -87,10 +88,6 @@ export function Footer() {
                 </div>
             }
             copyright={`© ${new Date().getFullYear()} SIRE INDIA INFRA TECH. All Rights Reserved.`}
-            bottomLinks={[
-                { label: "Privacy Policy", href: "/privacy" },
-                { label: "Terms of Service", href: "/terms" }
-            ]}
         />
     );
 }

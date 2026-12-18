@@ -10,6 +10,7 @@ import { LayoutsSection } from "@/components/home/LayoutsSection";
 import { SectionTransitionCTA } from "@/components/home/SectionTransitionCTA";
 import { VisionMissionSection } from "@/components/home/VisionMissionSection";
 import { InvestorCTA } from "@/components/home/InvestorCTA";
+import { VillageOutletTeaser } from "@/components/home/VillageOutletTeaser";
 
 import { ArrowRight, Sprout } from "lucide-react";
 import Link from "next/link";
@@ -96,6 +97,7 @@ export default function Home() {
       <CoffeeSection />
       <LayoutsSection />
       <VisionMissionSection />
+      <VillageOutletTeaser />
       <SectionTransitionCTA />
 
       {/* 3. VISUAL PROOF & GALLERY - Horizontal Scroll Lock */}
@@ -153,7 +155,7 @@ export default function Home() {
             <div key={i} className="mx-4 w-[350px] md:w-[450px] bg-neutral-900/50 border border-neutral-800 p-8 rounded-[2rem] hover:bg-neutral-900 transition-colors">
               <div className="flex flex-col h-full justify-between gap-6">
                 <blockquote className="text-lg md:text-xl font-light leading-relaxed text-neutral-300">
-                  "{review.text}"
+                  &ldquo;{review.text}&rdquo;
                 </blockquote>
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 rounded-full bg-orange-600/20 text-orange-500 flex items-center justify-center font-bold text-sm">

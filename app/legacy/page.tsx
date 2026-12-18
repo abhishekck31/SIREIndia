@@ -8,11 +8,9 @@ import {
     Scan,
     ShieldCheck,
     Route,
-    HardHat,
     Sprout,
-    Scale,
-    Megaphone,
-    Briefcase
+    Briefcase,
+    UserRound
 } from "lucide-react";
 
 export default function LegacyPage() {
@@ -39,13 +37,8 @@ export default function LegacyPage() {
         },
     ];
 
-    const team = [
-        {
-            name: "Prajwal MB Gowda",
-            role: "Sandalwood Agronomist & Consultant",
-            desc: "MSc Botany. Expert in plantation management.",
-            icon: <Sprout className="w-10 h-10 text-green-700" />
-        },
+    // Leadership — managing director first, then directors, then advisors.
+    const team: { name: string; role: string; desc?: string; icon: React.ReactNode }[] = [
         {
             name: "Raja Reddy Sanna Madugala",
             role: "Managing Director",
@@ -53,17 +46,26 @@ export default function LegacyPage() {
             icon: <Briefcase className="w-10 h-10 text-stone-700" />
         },
         {
-            name: "Lohith M",
-            role: "Marketing Head",
-            desc: "5 Years experience in Land Sourcing And Marketing.",
-            icon: <Megaphone className="w-10 h-10 text-red-500" />
+            name: "Ranganatha R",
+            role: "Director",
+            icon: <UserRound className="w-10 h-10 text-stone-700" />
         },
         {
-            name: "Sunny Rao",
-            role: "Civil Works Contractor",
-            desc: "6 Years experience in civil construction and execution.",
-            icon: <HardHat className="w-10 h-10 text-amber-600" />
-        }
+            name: "Santhosh Reddy KL",
+            role: "Director",
+            icon: <UserRound className="w-10 h-10 text-stone-700" />
+        },
+        {
+            name: "Varshitha Reddy S",
+            role: "Director",
+            icon: <UserRound className="w-10 h-10 text-stone-700" />
+        },
+        {
+            name: "Prajwal MB Gowda",
+            role: "Sandalwood Agronomist & Consultant",
+            desc: "MSc Botany. Expert in plantation management.",
+            icon: <Sprout className="w-10 h-10 text-green-700" />
+        },
     ];
 
     return (
@@ -126,7 +128,7 @@ export default function LegacyPage() {
                                 className="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-1000"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-stone-900/90 via-stone-900/20 to-transparent flex items-end p-10">
-                                <p className="text-white font-medium text-2xl max-w-xs">"Engineering Precision. Biological Growth."</p>
+                                <p className="text-white font-medium text-2xl max-w-xs">&ldquo;Engineering Precision. Biological Growth.&rdquo;</p>
                             </div>
                         </motion.div>
                     </div>
@@ -165,7 +167,7 @@ export default function LegacyPage() {
                     </div>
 
                     {/* 3. The Architects (Team) */}
-                    <div className="max-w-6xl mx-auto">
+                    <div id="leadership" className="max-w-6xl mx-auto scroll-mt-28">
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
@@ -176,7 +178,7 @@ export default function LegacyPage() {
                             <p className="text-stone-500 text-xl font-light">Led by veterans in infrastructure and agronomy.</p>
                         </motion.div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div className="flex flex-wrap justify-center gap-6">
                             {team.map((member, idx) => (
                                 <motion.div
                                     key={idx}
@@ -184,7 +186,7 @@ export default function LegacyPage() {
                                     whileInView={{ opacity: 1, scale: 1 }}
                                     viewport={{ once: true }}
                                     transition={{ delay: idx * 0.1, duration: 0.5 }}
-                                    className="bg-white rounded-[2rem] p-8 text-center border border-stone-100 shadow-sm relative overflow-hidden group hover:border-amber-200 transition-colors"
+                                    className="w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] bg-white rounded-[2rem] p-8 text-center border border-stone-100 shadow-sm relative overflow-hidden group hover:border-amber-200 transition-colors"
                                 >
                                     <div className="absolute top-0 left-0 w-full h-1 bg-stone-100 group-hover:bg-amber-500 transition-colors"></div>
                                     <div className="mx-auto mb-6 bg-stone-50 w-24 h-24 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-500">
@@ -192,7 +194,7 @@ export default function LegacyPage() {
                                     </div>
                                     <h4 className="text-xl font-bold text-stone-900 mb-1">{member.name}</h4>
                                     <span className="text-amber-600 font-bold text-[10px] uppercase tracking-widest mb-4 block">{member.role}</span>
-                                    <p className="text-stone-500 text-sm leading-relaxed">{member.desc}</p>
+                                    {member.desc && <p className="text-stone-500 text-sm leading-relaxed">{member.desc}</p>}
                                 </motion.div>
                             ))}
                         </div>

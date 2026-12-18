@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { TreeDeciduous, TrendingUp, ShieldCheck, Sprout } from "lucide-react";
+import { TreeDeciduous, TrendingUp, ShieldCheck, Sprout, CircleCheck } from "lucide-react";
 import { useRef } from "react";
 import { InvestmentDetails } from "./InvestmentDetails";
 import { InvestmentPlanSection } from "./InvestmentPlanSection";
@@ -102,7 +102,7 @@ export function SandalwoodSection() {
                                         transition={{ delay: 0.6 + (i * 0.1) }}
                                         className="flex items-center gap-3"
                                     >
-                                        <span className="text-amber-500">✔️</span> {item}
+                                        <CircleCheck className="h-5 w-5 shrink-0 text-amber-500" aria-hidden /> {item}
                                     </motion.li>
                                 ))}
                             </ul>

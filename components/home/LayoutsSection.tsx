@@ -25,8 +25,9 @@ export function LayoutsSection() {
 
     return (
         <section
+            id="layouts"
             ref={containerRef}
-            className="relative flex items-center py-12 md:py-24 overflow-hidden text-slate-900 mx-4 mb-4 rounded-[2.5rem] min-h-[auto] md:min-h-[90vh]"
+            className="scroll-mt-28 relative flex items-center py-12 md:py-24 overflow-hidden text-slate-900 mx-4 mb-4 rounded-[2.5rem] min-h-[auto] md:min-h-[90vh]"
         >
             {/* Background Image with Overlay */}
             <div className="absolute inset-0 z-0">

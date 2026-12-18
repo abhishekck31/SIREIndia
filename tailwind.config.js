@@ -44,6 +44,14 @@ module.exports = {
 					foreground: 'hsl(var(--accent-foreground))'
 				},
 				surface: '#FFFFFF',
+				// Village Outlet brand palette (used on /village-outlet)
+				vo: {
+					green: '#138A36',
+					deep: '#0B5A23',
+					leaf: '#5DBB2E',
+					yellow: '#FFD21F',
+					cream: '#FBF9EF'
+				},
 				card: {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'

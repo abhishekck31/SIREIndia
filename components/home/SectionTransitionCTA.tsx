@@ -21,7 +21,7 @@ export function SectionTransitionCTA() {
                     {[
                         { label: "Explore Sandalwood Farms", href: "/collections/sandalwood", color: "bg-stone-800 text-white hover:bg-stone-700" },
                         { label: "View Coffee Estates", href: "/collections/coffee", color: "bg-emerald-800 text-white hover:bg-emerald-700" },
-                        { label: "Browse Development Layouts", href: "/collections/layouts", color: "bg-blue-700 text-white hover:bg-blue-600" }
+                        { label: "Browse Development Layouts", href: "/#layouts", color: "bg-blue-700 text-white hover:bg-blue-600" }
                     ].map((btn, i) => (
                         <motion.div
                             key={i}

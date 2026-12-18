@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { Coffee, Home, Mountain, Briefcase } from "lucide-react";
+import { Coffee, Home, Mountain, Briefcase, Leaf } from "lucide-react";
 import Link from "next/link";
 import { useRef } from "react";
 
@@ -90,7 +90,7 @@ export function CoffeeSection() {
                                                     transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
                                                     className="text-emerald-400"
                                                 >
-                                                    🍃
+                                                    <Leaf className="h-5 w-5" aria-hidden />
                                                 </motion.div>
                                                 {item}
                                             </li>

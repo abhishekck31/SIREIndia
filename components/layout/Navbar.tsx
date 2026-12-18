@@ -3,11 +3,19 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, X } from "lucide-react";
+import { Leaf, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-const navLinks = [
+type NavLink = {
+    name: string;
+    href: string;
+    dropdown?: { name: string; href: string }[];
+    /** Shown with a small leaf mark to stand out (Village Outlet). */
+    highlight?: boolean;
+};
+
+const navLinks: NavLink[] = [
     {
         name: "Legacy",
         href: "#",
@@ -35,6 +43,11 @@ const navLinks = [
     {
         name: "Urban Living",
         href: "/collections/residential",
+    },
+    {
+        name: "Village Outlet",
+        href: "/village-outlet",
+        highlight: true,
     },
     {
         name: "Plans",
@@ -65,9 +78,9 @@ export function Navbar() {
             <div
                 className={cn(
                     "mx-auto transition-all duration-500 rounded-b-2xl md:rounded-b-[2rem] px-6 md:px-10",
-                    "bg-background/95 backdrop-blur-md border border-black shadow-sm",
+                    "bg-white/90 backdrop-blur-md border border-black/10 border-t-0 shadow-[0_8px_30px_rgba(0,0,0,0.06)]",
                     scrolled
-                        ? "py-2 max-w-[95%] mt-2 shadow-md border-black"
+                        ? "py-2 max-w-[95%] mt-2 border-t rounded-2xl md:rounded-[2rem] shadow-[0_10px_40px_rgba(0,0,0,0.10)]"
                         : "py-3 max-w-7xl mt-0"
                 )}
             >
@@ -91,7 +104,7 @@ export function Navbar() {
                     </Link>
 
                     {/* Desktop Navigation */}
-                    <nav className="hidden xl:flex items-center gap-6">
+                    <nav className="hidden xl:flex items-center gap-5 2xl:gap-6">
                         {navLinks.map((link) => (
                             <div
                                 key={link.name}
@@ -103,20 +116,23 @@ export function Navbar() {
                                     href={link.href}
                                     className={cn(
                                         "text-[10px] xl:text-xs font-bold tracking-[0.1em] uppercase transition-all duration-300 relative py-2 flex items-center gap-1",
-                                        "text-foreground/80 hover:text-primary"
+                                        link.highlight
+                                            ? "text-[#138A36] hover:text-[#0B5A23]"
+                                            : "text-foreground/80 hover:text-primary"
                                     )}
                                 >
+                                    {link.highlight && <Leaf className="h-3.5 w-3.5" aria-hidden />}
                                     {link.name}
                                     {link.dropdown && <span className="text-[8px] opacity-50">▼</span>}
                                 </Link>
 
                                 {link.dropdown && activeDropdown === link.name && (
-                                    <div className="absolute top-full left-0 w-64 bg-white border border-black rounded-xl shadow-xl py-4 z-50 animate-in fade-in slide-in-from-top-2">
+                                    <div className="absolute top-full left-0 w-64 bg-white border border-black/10 rounded-2xl shadow-xl py-3 z-50 animate-in fade-in slide-in-from-top-2">
                                         {link.dropdown.map((sub) => (
                                             <Link
                                                 key={sub.name}
                                                 href={sub.href}
-                                                className="block px-6 py-2 text-xs font-semibold text-foreground/70 hover:text-primary hover:bg-slate-50 transition-colors"
+                                                className="block px-6 py-2.5 text-xs font-semibold text-foreground/70 hover:text-primary hover:bg-stone-50 transition-colors"
                                             >
                                                 {sub.name}
                                             </Link>

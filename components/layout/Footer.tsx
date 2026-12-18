@@ -53,10 +53,10 @@ export function Footer() {
                 }
             ]}
             extraContent={
-                // All three offices, always visible (no click needed).
+                // All offices, always visible (no click needed).
                 <div className="border-t border-white/10 pt-12">
                     <h4 className="font-bold mb-8 text-sm uppercase tracking-wider opacity-90">Our Offices</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
                         {OFFICES.map((office) => (
                             <div key={office.id}>
                                 <h5 className="font-bold text-white mb-3">{office.name}</h5>

@@ -18,6 +18,7 @@ export const PHONES = {
     primary: phone("+91 89049 33356"),
     bangalore: phone("+91 88808 39766"),
     bellary: phone("+91 76667 05368"),
+    bagalagunte: phone("+91 99454 27666"),
 };
 
 /** Primary phone used for "Call now" buttons across the site. */
@@ -33,7 +34,7 @@ export function whatsappLink(message?: string): string {
 }
 
 export interface Office {
-    id: "registered" | "admin" | "branch";
+    id: "registered" | "admin" | "branch-bangalore" | "branch";
     name: string;
     /** Address lines, shown one per line. */
     addressLines: string[];
@@ -62,8 +63,18 @@ export const OFFICES: Office[] = [
         phones: [PHONES.primary, PHONES.bangalore],
     },
     {
+        id: "branch-bangalore",
+        name: "Branch Office (Bangalore)",
+        addressLines: [
+            "No.02, KNo.1129, 3rd Cross,",
+            "Jodidar Lakshmi Narasimha Layout,",
+            "Bagalagunte, Bangalore – 560073",
+        ],
+        phones: [PHONES.primary, PHONES.bagalagunte],
+    },
+    {
         id: "branch",
-        name: "Branch Office",
+        name: "Branch Office (Bellary)",
         addressLines: [
             "2nd Cross, Bankers Colony, Beside Shastri Nagar,",
             "Near SP Circle,",

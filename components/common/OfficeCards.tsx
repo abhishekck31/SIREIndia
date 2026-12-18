@@ -4,7 +4,7 @@ import { OFFICES, directionsLink } from "@/lib/data/offices";
 /** Registered / Admin / Branch office cards, rendered from lib/data/offices.ts. */
 export function OfficeCards() {
     return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
             {OFFICES.map((office) => (
                 <div
                     key={office.id}

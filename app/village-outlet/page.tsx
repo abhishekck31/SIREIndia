@@ -61,8 +61,8 @@ const ICONS: Record<DepartmentIcon, LucideIcon> = {
     vet: Stethoscope,
 };
 
-// Admin office is the address printed on the Village Outlet brand material.
-const VO_OFFICE = OFFICES.find((o) => o.id === "admin") ?? OFFICES[0];
+// Admin office is the address printed on the Village Outlet brand material; the Bangalore branch was added by the client.
+const VO_OFFICES = OFFICES.filter((o) => o.id === "admin" || o.id === "branch-bangalore");
 
 function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
     return (
@@ -484,13 +484,32 @@ export default function VillageOutletPage() {
                         </li>
                         <li className="flex items-start gap-4">
                             <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-vo-yellow" />
-                            <address className="not-italic leading-relaxed text-white/70">
-                                {VO_OFFICE.addressLines.map((line) => (
-                                    <span key={line} className="block">
-                                        {line}
-                                    </span>
+                            <div className="space-y-5">
+                                {VO_OFFICES.map((office) => (
+                                    <div key={office.id}>
+                                        <span className="block text-xs font-bold uppercase tracking-widest text-white">
+                                            {office.name}
+                                        </span>
+                                        <address className="mt-1 not-italic leading-relaxed text-white/70">
+                                            {office.addressLines.map((line) => (
+                                                <span key={line} className="block">
+                                                    {line}
+                                                </span>
+                                            ))}
+                                        </address>
+                                        <span className="mt-1 block text-white/70">
+                                            {office.phones.map((p, i) => (
+                                                <span key={p.href}>
+                                                    {i > 0 && " / "}
+                                                    <a href={p.href} className="hover:text-vo-yellow">
+                                                        {p.display}
+                                                    </a>
+                                                </span>
+                                            ))}
+                                        </span>
+                                    </div>
                                 ))}
-                            </address>
+                            </div>
                         </li>
                     </ul>
                     <a

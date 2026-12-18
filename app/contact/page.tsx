@@ -3,7 +3,9 @@
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { PageRoot, HeroBlock, SectionBlock } from "@/components/ui/layout-primitives";
-import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { Phone, Mail, Clock } from "lucide-react";
+import { OfficeCards } from "@/components/common/OfficeCards";
+import { PRIMARY_PHONE, whatsappLink } from "@/lib/data/offices";
 import { useState } from "react";
 
 export default function ContactPage() {
@@ -22,8 +24,7 @@ export default function ContactPage() {
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         const text = `*Legacy Investment Enquiry*\n\n*Name:* ${formData.firstName} ${formData.lastName}\n*Phone:* ${formData.phone}\n*Interest:* ${formData.interest}`;
-        const phoneNumber = "916366618456";
-        const url = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(text)}`;
+        const url = whatsappLink(text);
         window.open(url, "_blank");
     };
 
@@ -45,47 +46,36 @@ export default function ContactPage() {
 
             {/* Contact Content */}
             <SectionBlock>
+                {/* Offices (Registered / Admin / Branch) */}
+                <div id="offices" className="scroll-mt-28 mb-20">
+                    <h2 className="text-3xl font-bold tracking-tight text-black mb-10">Our Offices</h2>
+                    <OfficeCards />
+                </div>
+
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
                     {/* Contact Info */}
                     <div>
                         <h2 className="text-3xl font-bold tracking-tight text-black mb-12">Get in Touch</h2>
                         <div className="space-y-10">
-                            {/* Regional Office */}
-                            <div className="flex items-start gap-6">
-                                <div className="h-12 w-12 bg-orange-50 border border-orange-100 rounded-2xl flex items-center justify-center text-orange-600 shrink-0">
-                                    <MapPin className="h-6 w-6" />
-                                </div>
-                                <div>
-                                    <h4 className="font-bold text-lg mb-2 text-black">Regional Office</h4>
-                                    <p className="text-neutral-500 leading-relaxed max-w-xs mb-6">
-                                        36/6, Veerabhadreshwara Complex, Byandahalli Village, Dasanapura Hobli, Bengaluru-562130
-                                    </p>
-                                    <h4 className="font-bold text-lg mb-2 text-black">Branch Office</h4>
-                                    <p className="text-neutral-500 leading-relaxed max-w-xs">
-                                        Ground Floor, Srirama Layout, Opp IOC Petrol Bunk, Chandapur Road, Anekal-562106
-                                    </p>
-                                </div>
-                            </div>
-
-                            {/* Phone */}
+                            {/* Phone / WhatsApp */}
                             <div className="flex items-start gap-6">
                                 <div className="h-12 w-12 bg-orange-50 border border-orange-100 rounded-2xl flex items-center justify-center text-orange-600 shrink-0">
                                     <Phone className="h-6 w-6" />
                                 </div>
                                 <div>
-                                    <h4 className="font-bold text-lg mb-2 text-black">Phone</h4>
-                                    <div className="text-neutral-500 leading-relaxed space-y-2">
-                                        <div className="flex flex-col">
-                                            <span className="font-bold text-xs uppercase tracking-wider text-neutral-300">Regional</span>
-                                            <span>+91 88808 39766</span>
-                                            <span>+91 63666 18456</span>
-                                            <span>+91 90087 51005</span>
-                                        </div>
-                                        <div className="flex flex-col pt-2">
-                                            <span className="font-bold text-xs uppercase tracking-wider text-neutral-300">Branch</span>
-                                            <span>+91 98457 55602</span>
-                                            <span>+91 88808 39766</span>
-                                        </div>
+                                    <h4 className="font-bold text-lg mb-2 text-black">Call / WhatsApp</h4>
+                                    <div className="text-neutral-500 leading-relaxed flex flex-col gap-1">
+                                        <a href={PRIMARY_PHONE.href} className="hover:text-orange-600 transition-colors">
+                                            {PRIMARY_PHONE.display}
+                                        </a>
+                                        <a
+                                            href={whatsappLink()}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="text-sm font-bold text-orange-600 hover:text-orange-700"
+                                        >
+                                            Chat on WhatsApp →
+                                        </a>
                                     </div>
                                 </div>
                             </div>

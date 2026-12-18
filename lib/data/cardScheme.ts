@@ -1,7 +1,7 @@
 /**
  * SIRE India Card Scheme (monthly savings + bonus) — single source of truth.
  *
- * Change the constants below; every value on /card-scheme is calculated from them.
+ * Change the constants below; every value in the Card Scheme section (homepage #card-scheme) is calculated from them.
  * Rule: pay a fixed amount every month for DURATION_MONTHS months, then receive a bonus of
  * BONUS_MULTIPLIER × the monthly amount at the end.
  */

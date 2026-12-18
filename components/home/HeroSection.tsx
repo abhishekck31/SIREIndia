@@ -5,6 +5,7 @@ import { ArrowRight, CheckCircle2, Download, Phone } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { whatsappLink } from "@/lib/data/offices";
 
 export const HeroSection = () => {
     return (
@@ -59,7 +60,7 @@ export const HeroSection = () => {
                             className="bg-green-600 hover:bg-green-700 text-white border-none rounded-full px-8 py-6 h-auto text-lg font-bold shadow-lg hover:shadow-green-900/20 transition-all hover:scale-105"
                             asChild
                         >
-                            <Link href="https://wa.me/918880839766" target="_blank">
+                            <Link href={whatsappLink()} target="_blank">
                                 <Phone className="w-5 h-5 mr-2" />
                                 WhatsApp Now
                             </Link>

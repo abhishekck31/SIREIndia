@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { whatsappLink } from "@/lib/data/offices";
 
 /*
  * Shared plan table, styled to match the "ROI – Return of Investment" table in
@@ -46,9 +47,9 @@ export function ReturnsTable<T>({ title, badge, columns, rows, getRowKey }: Retu
         <div className="rounded-3xl overflow-hidden shadow-2xl border border-stone-800">
             {/* Green header card */}
             <div className="bg-[#5c8a3c] p-6 flex flex-col md:flex-row justify-between items-center gap-4">
-                <h1 className="text-2xl md:text-4xl font-bold text-white font-heading uppercase tracking-wide text-center md:text-left">
+                <h2 className="text-2xl md:text-4xl font-bold text-white font-heading uppercase tracking-wide text-center md:text-left">
                     {title}
-                </h1>
+                </h2>
                 <div className="bg-white/10 px-4 py-2 rounded-lg backdrop-blur-sm shrink-0">
                     <span className="text-white text-sm font-medium whitespace-nowrap">{badge}</span>
                 </div>
@@ -126,31 +127,32 @@ export function ReturnsTable<T>({ title, badge, columns, rows, getRowKey }: Retu
     );
 }
 
-const WHATSAPP_NUMBER = "918880839766";
-
-/** Dark section wrapper + enquiry buttons + disclaimer shared by the plan pages. */
-export function PlanPageSection({
-    intro,
+/**
+ * Homepage section wrapper for the plan sections (Monthly Income Plan, Card Scheme).
+ * Uses the same dark card styling and spacing as the "Investment & Returns" / ROI section,
+ * and ends with one enquiry button pair and the disclaimer.
+ */
+export function PlanSection({
+    id,
     enquiryMessage,
     children,
 }: {
-    intro: ReactNode;
+    id: string;
     enquiryMessage: string;
     children: ReactNode;
 }) {
-    const whatsappHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(enquiryMessage)}`;
-
     return (
-        <section className="mt-28 md:mt-32 py-12 md:py-20 bg-neutral-950 text-stone-100 relative overflow-hidden rounded-[2rem] md:rounded-[2.5rem] mx-2 md:mx-4 mb-4 shadow-2xl">
+        <section
+            id={id}
+            className="scroll-mt-24 py-20 bg-neutral-950 text-stone-100 relative overflow-hidden rounded-[2.5rem] mx-4 mb-4 shadow-2xl"
+        >
             <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-amber-900/10 via-stone-950 to-stone-950 pointer-events-none" />
 
-            <div className="container mx-auto px-3 md:px-6 relative z-10 max-w-5xl">
+            <div className="container mx-auto px-4 md:px-6 relative z-10">
                 {children}
 
-                <p className="mt-8 text-center text-stone-400 max-w-2xl mx-auto text-sm md:text-base">{intro}</p>
-
                 {/* Enquiry */}
-                <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
                     <Link
                         href="/contact"
                         className="w-full sm:w-auto text-center px-8 py-4 rounded-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold uppercase tracking-widest shadow-[0_0_20px_rgba(217,119,6,0.4)] transition-colors"
@@ -158,7 +160,7 @@ export function PlanPageSection({
                         Contact us / Enquire now
                     </Link>
                     <a
-                        href={whatsappHref}
+                        href={whatsappLink(enquiryMessage)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="w-full sm:w-auto flex items-center justify-center gap-2 px-8 py-4 rounded-full border border-stone-700 bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold uppercase tracking-widest transition-colors"
@@ -179,3 +181,4 @@ export function PlanPageSection({
         </section>
     );
 }
+

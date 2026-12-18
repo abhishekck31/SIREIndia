@@ -3,6 +3,13 @@
 import { Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
 import { AnimatedDock } from "@/components/ui/animated-dock";
 import { MinimalFooter } from "@/components/ui/minimal-footer";
+import {
+    OFFICES_SECTION_HREF,
+    PRIMARY_PHONE,
+    REGISTERED_OFFICE,
+    directionsLink,
+    whatsappLink,
+} from "@/lib/data/offices";
 
 export function Footer() {
     const socialItems = [
@@ -42,27 +49,29 @@ export function Footer() {
                     ]
                 },
                 {
-                    title: "Regional Office",
+                    // Only room for one address: Registered Office + link to all offices.
+                    title: REGISTERED_OFFICE.name,
                     links: [
                         {
-                            label: <span className="block leading-relaxed">36/6, Veerabhadreshwara Complex, Byandahalli Village, Dasanapura Hobli, Bengaluru-562130</span>,
-                            href: "#"
+                            label: (
+                                <span className="block leading-relaxed">
+                                    {REGISTERED_OFFICE.addressLines.map((line) => (
+                                        <span key={line} className="block">{line}</span>
+                                    ))}
+                                </span>
+                            ),
+                            href: directionsLink(REGISTERED_OFFICE),
                         },
-                        { label: "info@sireindia.com", href: "mailto:info@sireindia.com" },
-                        { label: "+91 88808 39766", href: "tel:+918880839766" },
-                        { label: "+91 63666 18456", href: "tel:+916366618456" },
-                        { label: "+91 90087 51005", href: "tel:+919008751005" },
+                        ...REGISTERED_OFFICE.phones.map((p) => ({ label: p.display, href: p.href })),
+                        { label: "All offices & directions →", href: OFFICES_SECTION_HREF },
                     ]
                 },
                 {
-                    title: "Branch Office (Anekal)",
+                    title: "Contact",
                     links: [
-                        {
-                            label: <span className="block leading-relaxed">Ground Floor, Srirama Layout, Opp IOC Petrol Bunk, Chandapur Road, Anekal-562106</span>,
-                            href: "#"
-                        },
-                        { label: "+91 98457 55602", href: "tel:+919845755602" },
-                        { label: "+91 88808 39766", href: "tel:+918880839766" },
+                        { label: PRIMARY_PHONE.display, href: PRIMARY_PHONE.href },
+                        { label: "WhatsApp us", href: whatsappLink() },
+                        { label: "info@sireindia.com", href: "mailto:info@sireindia.com" },
                     ]
                 }
             ]}

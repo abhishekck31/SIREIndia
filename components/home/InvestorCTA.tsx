@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { MessageCircle, ArrowUpRight } from "lucide-react";
+import { PRIMARY_PHONE, whatsappLink } from "@/lib/data/offices";
 
 export const InvestorCTA = () => {
     return (
@@ -80,7 +81,9 @@ export const InvestorCTA = () => {
                                 </div>
                                 <div>
                                     <p className="text-xs uppercase tracking-wider text-stone-500 font-semibold">Direct Line</p>
-                                    <p className="text-lg font-mono tracking-wide">8880839766</p>
+                                    <a href={PRIMARY_PHONE.href} className="text-lg font-mono tracking-wide hover:text-white transition-colors">
+                                        {PRIMARY_PHONE.display}
+                                    </a>
                                 </div>
                             </div>
                             <p className="text-stone-500 text-sm mt-2 max-w-sm">
@@ -98,7 +101,7 @@ export const InvestorCTA = () => {
                         className="flex-shrink-0"
                     >
                         <a
-                            href="https://wa.me/918880839766?text=Hi,%20I'm%20interested%20in%20investment%20opportunities%20with%20SIRE."
+                            href={whatsappLink("Hi, I'm interested in investment opportunities with SIRE.")}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="group relative inline-flex items-center gap-3 bg-white text-stone-900 overflow-hidden rounded-full px-8 py-5 md:px-10 md:py-6 text-base font-bold tracking-wide shadow-2xl transition-all hover:scale-105 hover:bg-emerald-50"

@@ -40,8 +40,8 @@ const navLinks = [
         name: "Plans",
         href: "#",
         dropdown: [
-            { name: "Monthly Income Plan", href: "/investment-plans" },
-            { name: "Card Scheme", href: "/card-scheme" },
+            { name: "Monthly Income Plan", href: "/#investment-plans" },
+            { name: "Card Scheme", href: "/#card-scheme" },
         ]
     },
     { name: "Contact", href: "/contact" },

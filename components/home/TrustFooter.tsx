@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Phone, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { OFFICES, PRIMARY_PHONE, directionsLink, whatsappLink } from "@/lib/data/offices";
 
 export const TrustFooter = () => {
     return (
@@ -26,7 +27,7 @@ export const TrustFooter = () => {
                             size="lg"
                             className="bg-white text-emerald-950 hover:bg-emerald-50 w-full sm:w-auto h-14 px-8 text-lg font-bold rounded-full"
                         >
-                            <Link href="tel:+918880839766">
+                            <Link href={PRIMARY_PHONE.href}>
                                 <Phone className="mr-2 h-5 w-5" /> Call Now
                             </Link>
                         </Button>
@@ -35,7 +36,7 @@ export const TrustFooter = () => {
                             size="lg"
                             className="bg-green-600 hover:bg-green-700 text-white w-full sm:w-auto h-14 px-8 text-lg font-bold rounded-full border-none"
                         >
-                            <Link href="https://wa.me/918880839766" target="_blank">
+                            <Link href={whatsappLink()} target="_blank">
                                 <MessageCircle className="mr-2 h-5 w-5" /> WhatsApp Now
                             </Link>
                         </Button>
@@ -46,32 +47,39 @@ export const TrustFooter = () => {
 
                 {/* Info Blocks */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">
-                    <div>
-                        <h4 className="font-bold text-emerald-400 mb-4 uppercase tracking-wider text-sm">Regional Office</h4>
-                        <p className="text-stone-300 text-sm leading-relaxed">
-                            36/6, Veerabhadreshwara Complex,<br />
-                            Byandahalli Village, Dasanapura Hobli,<br />
-                            Bengaluru-562130
-                        </p>
-                    </div>
-                    <div>
-                        <h4 className="font-bold text-emerald-400 mb-4 uppercase tracking-wider text-sm">Branch Office</h4>
-                        <p className="text-stone-300 text-sm leading-relaxed">
-                            Ground Floor, Srirama Layout,<br />
-                            Opp IOC Petrol Bunk, Chandapur Road,<br />
-                            Anekal-562106
-                        </p>
-                    </div>
+                    {OFFICES.map((office) => (
+                        <div key={office.id}>
+                            <h4 className="font-bold text-emerald-400 mb-4 uppercase tracking-wider text-sm">{office.name}</h4>
+                            <address className="not-italic text-stone-300 text-sm leading-relaxed">
+                                {office.addressLines.map((line) => (
+                                    <span key={line} className="block">{line}</span>
+                                ))}
+                            </address>
+                            <ul className="mt-3 space-y-1 text-sm">
+                                {office.phones.map((p) => (
+                                    <li key={p.href}>
+                                        <a href={p.href} className="text-stone-300 hover:text-white transition-colors">{p.display}</a>
+                                    </li>
+                                ))}
+                            </ul>
+                            <a
+                                href={directionsLink(office)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-block mt-3 text-xs font-bold uppercase tracking-wider text-emerald-400 hover:text-emerald-300"
+                            >
+                                Get Directions →
+                            </a>
+                        </div>
+                    ))}
                     <div>
                         <h4 className="font-bold text-emerald-400 mb-4 uppercase tracking-wider text-sm">Contact</h4>
                         <ul className="space-y-2 text-stone-300 text-sm">
-                            <li>+91 88808 39766</li>
+                            <li><a href={PRIMARY_PHONE.href} className="hover:text-white transition-colors">{PRIMARY_PHONE.display}</a></li>
                             <li>info@sireindia.com</li>
                             <li>www.sireindia.com</li>
                         </ul>
-                    </div>
-                    <div>
-                        <h4 className="font-bold text-emerald-400 mb-4 uppercase tracking-wider text-sm">Disclaimer</h4>
+                        <h4 className="font-bold text-emerald-400 mt-8 mb-4 uppercase tracking-wider text-sm">Disclaimer</h4>
                         <p className="text-stone-400 text-xs leading-relaxed">
                             Managed farmland returns are subject to detailed farming agreements. All farming practices follow government compliance norms.
                         </p>

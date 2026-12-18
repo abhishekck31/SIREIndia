@@ -20,6 +20,8 @@ interface MinimalFooterProps extends React.HTMLAttributes<HTMLElement> {
     socials?: React.ReactNode
     copyright?: string
     bottomLinks?: FooterLink[]
+    /** Optional full-width content shown between the columns and the bottom bar. */
+    extraContent?: React.ReactNode
 }
 
 export function MinimalFooter({
@@ -29,6 +31,7 @@ export function MinimalFooter({
     socials,
     copyright,
     bottomLinks,
+    extraContent,
     ...props
 }: MinimalFooterProps) {
     return (
@@ -79,6 +82,8 @@ export function MinimalFooter({
                         ))}
                     </div>
                 </div>
+
+                {extraContent && <div className="mb-16">{extraContent}</div>}
 
                 {/* Bottom Section */}
                 <div className="pt-8 border-t border-border/40 flex flex-col md:flex-row justify-between items-center gap-4">

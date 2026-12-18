@@ -3,13 +3,7 @@
 import { Facebook, Instagram, Linkedin, Twitter, Youtube } from "lucide-react";
 import { AnimatedDock } from "@/components/ui/animated-dock";
 import { MinimalFooter } from "@/components/ui/minimal-footer";
-import {
-    OFFICES_SECTION_HREF,
-    PRIMARY_PHONE,
-    REGISTERED_OFFICE,
-    directionsLink,
-    whatsappLink,
-} from "@/lib/data/offices";
+import { OFFICES, PRIMARY_PHONE, directionsLink, whatsappLink } from "@/lib/data/offices";
 
 export function Footer() {
     const socialItems = [
@@ -49,24 +43,6 @@ export function Footer() {
                     ]
                 },
                 {
-                    // Only room for one address: Registered Office + link to all offices.
-                    title: REGISTERED_OFFICE.name,
-                    links: [
-                        {
-                            label: (
-                                <span className="block leading-relaxed">
-                                    {REGISTERED_OFFICE.addressLines.map((line) => (
-                                        <span key={line} className="block">{line}</span>
-                                    ))}
-                                </span>
-                            ),
-                            href: directionsLink(REGISTERED_OFFICE),
-                        },
-                        ...REGISTERED_OFFICE.phones.map((p) => ({ label: p.display, href: p.href })),
-                        { label: "All offices & directions →", href: OFFICES_SECTION_HREF },
-                    ]
-                },
-                {
                     title: "Contact",
                     links: [
                         { label: PRIMARY_PHONE.display, href: PRIMARY_PHONE.href },
@@ -75,6 +51,41 @@ export function Footer() {
                     ]
                 }
             ]}
+            extraContent={
+                // All three offices, always visible (no click needed).
+                <div className="border-t border-white/10 pt-12">
+                    <h4 className="font-bold mb-8 text-sm uppercase tracking-wider opacity-90">Our Offices</h4>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+                        {OFFICES.map((office) => (
+                            <div key={office.id}>
+                                <h5 className="font-bold text-white mb-3">{office.name}</h5>
+                                <address className="not-italic text-sm leading-relaxed opacity-70">
+                                    {office.addressLines.map((line) => (
+                                        <span key={line} className="block">{line}</span>
+                                    ))}
+                                </address>
+                                <ul className="mt-3 space-y-1 text-sm">
+                                    {office.phones.map((p) => (
+                                        <li key={p.href}>
+                                            <a href={p.href} className="opacity-70 hover:opacity-100 hover:text-white transition-all">
+                                                {p.display}
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <a
+                                    href={directionsLink(office)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-block mt-3 text-xs font-bold uppercase tracking-wider text-amber-500 hover:text-amber-400"
+                                >
+                                    Get Directions →
+                                </a>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            }
             copyright={`© ${new Date().getFullYear()} SIRE INDIA INFRA TECH. All Rights Reserved.`}
             bottomLinks={[
                 { label: "Privacy Policy", href: "/privacy" },

@@ -29,7 +29,8 @@ import {
     CUSTOMER_GROUPS,
     DEPARTMENTS,
     EXPANSION,
-    FRANCHISE_SUPPORT,
+    FRANCHISE_HIGHLIGHTS,
+    FRANCHISE_PACKAGES,
     MORE_VERTICALS,
     SERVICES,
     VILLAGE_OUTLET,
@@ -320,23 +321,22 @@ export default function VillageOutletPage() {
 
             {/* 6. Franchise */}
             <section id="franchise" className="mx-4 mb-4 scroll-mt-28 overflow-hidden rounded-[2.5rem] bg-vo-yellow px-6 py-20 md:px-12 md:py-24">
-                <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-                    <div>
-                        <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-vo-deep">
-                            <span className="h-px w-6 bg-vo-deep" />
-                            Franchise opportunity
-                        </span>
-                        <h2 className="mt-4 text-3xl font-bold text-vo-deep md:text-5xl">
-                            Build your own business in rural India.
-                        </h2>
-                        <p className="mt-6 text-lg leading-relaxed text-vo-deep/80">
-                            Be a part of our growing network. Open a Village Outlet in your area and serve the farmers and
-                            families around you with the brand, products and support of SIRE India.
-                        </p>
-                        <p className="mt-4 text-sm font-medium text-vo-deep/70">
-                            Franchise fee, investment and outlet requirements are shared on enquiry.
-                        </p>
-                        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+                <div className="mx-auto max-w-7xl">
+                    <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+                        <div className="max-w-2xl">
+                            <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-vo-deep">
+                                <span className="h-px w-6 bg-vo-deep" />
+                                Franchise opportunity
+                            </span>
+                            <h2 className="mt-4 text-3xl font-bold text-vo-deep md:text-5xl">
+                                Start your business with Village Outlet.
+                            </h2>
+                            <p className="mt-6 text-lg leading-relaxed text-vo-deep/80">
+                                Choose the franchise that fits your area and serve the farmers and livestock owners around
+                                you with the brand, products and support of SIRE India.
+                            </p>
+                        </div>
+                        <div className="flex flex-col gap-3 sm:flex-row">
                             <a
                                 href={villageOutletWhatsapp("franchise")}
                                 target="_blank"
@@ -344,7 +344,7 @@ export default function VillageOutletPage() {
                                 className="inline-flex items-center justify-center gap-2 rounded-full bg-vo-deep px-8 py-4 text-xs font-bold uppercase tracking-widest text-white shadow-lg transition-all hover:-translate-y-0.5 hover:bg-stone-900"
                             >
                                 <MessageCircle className="h-4 w-4" />
-                                WhatsApp us
+                                Join the franchise
                             </a>
                             <a
                                 href={VILLAGE_OUTLET_PHONES[0].href}
@@ -356,12 +356,70 @@ export default function VillageOutletPage() {
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        {FRANCHISE_SUPPORT.map((f) => (
-                            <div key={f.title} className="rounded-3xl bg-white p-7 shadow-sm">
-                                <BadgeCheck className="h-6 w-6 text-vo-green" />
-                                <h3 className="mt-4 font-sans text-lg font-bold text-stone-900">{f.title}</h3>
-                                <p className="mt-2 text-sm leading-relaxed text-stone-500">{f.desc}</p>
+                    <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-2">
+                        {FRANCHISE_PACKAGES.map((pkg) => (
+                            <article key={pkg.title} className="flex flex-col rounded-[2rem] bg-white p-7 shadow-sm md:p-9">
+                                <h3 className="font-sans text-xl font-bold text-stone-900 md:text-2xl">{pkg.title}</h3>
+                                <p className="mt-2 text-sm font-medium italic text-vo-green">{pkg.tagline}</p>
+
+                                <div className="mt-6 rounded-2xl bg-vo-cream px-6 py-5">
+                                    <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-stone-500">
+                                        {pkg.priceLabel}
+                                    </span>
+                                    <div className="mt-1 font-heading text-4xl font-bold text-vo-green md:text-5xl">
+                                        {pkg.price}
+                                        <span className="align-super text-xl text-vo-deep">*</span>
+                                    </div>
+                                    <span className="mt-1 block text-sm font-medium text-stone-500">*{pkg.priceNote}</span>
+                                </div>
+
+                                <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                                    {pkg.groups.map((group) => {
+                                        const Icon = ICONS[group.icon];
+                                        return (
+                                            <div key={group.title}>
+                                                <div className="flex items-center gap-2">
+                                                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-vo-green/10">
+                                                        <Icon className="h-4 w-4 text-vo-green" />
+                                                    </span>
+                                                    <h4 className="font-sans text-sm font-bold uppercase tracking-wide text-stone-900">
+                                                        {group.title}
+                                                    </h4>
+                                                </div>
+                                                <ul className="mt-3 space-y-2">
+                                                    {group.items.map((item) => (
+                                                        <li key={item} className="flex items-start gap-2 text-sm text-stone-600">
+                                                            <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-vo-green" />
+                                                            {item}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+
+                                <div className="mt-auto pt-6">
+                                    <div className="rounded-2xl bg-vo-deep p-6 text-white">
+                                        <h4 className="font-sans text-sm font-bold uppercase tracking-wide">Why choose Village Outlet?</h4>
+                                        <ul className="mt-3 space-y-2">
+                                            {pkg.whyChoose.map((point) => (
+                                                <li key={point} className="flex items-start gap-2 text-sm text-white/85">
+                                                    <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-vo-yellow" />
+                                                    {point}
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+
+                    <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                        {FRANCHISE_HIGHLIGHTS.map((h) => (
+                            <div key={h} className="rounded-2xl bg-white/70 px-4 py-5 text-center text-sm font-bold text-vo-deep">
+                                {h}
                             </div>
                         ))}
                     </div>

@@ -3,8 +3,8 @@
  * Content for the /village-outlet page, taken from the Village Outlet
  * company profile, product profile and brand posters.
  *
- * Franchise fee, investment and margin figures are deliberately left out:
- * the brand material quotes different figures, so they are shared on enquiry.
+ * Franchise figures come from the client's franchise posters (see FRANCHISE_PACKAGES).
+ * Profit margin and outlet size are left out because the brand material disagrees.
  */
 
 import { PHONES, whatsappLink, type PhoneNumber } from "@/lib/data/offices";
@@ -130,11 +130,100 @@ export const SERVICES = [
     "Product information in the local language",
 ];
 
-export const FRANCHISE_SUPPORT = [
-    { title: "Complete product range", desc: "Crop, livestock and daily-needs categories under one brand." },
-    { title: "Marketing support", desc: "Brand material, seasonal campaigns, WhatsApp promotions and a product catalogue." },
-    { title: "Dedicated franchise support", desc: "Guidance on setting up, stocking and running your outlet." },
-    { title: "Local farmer network", desc: "Grow with trained sales teams and farmer relationships in your area." },
+export type FranchisePackage = {
+    title: string;
+    tagline: string;
+    priceLabel: string;
+    price: string;
+    priceNote: string;
+    groups: { icon: DepartmentIcon; title: string; items: string[] }[];
+    whyChoose: string[];
+};
+
+// Source: Village Outlet franchise posters shared by the client (Dec 2026).
+// The bio/organic setup cost is the corrected ₹15 Lakhs the client gave, not the poster's figure.
+export const FRANCHISE_PACKAGES: FranchisePackage[] = [
+    {
+        title: "Veterinary Feed Supplements & Drip Irrigation Products",
+        tagline: "Healthy animals, healthy business. Water every drop, grow more.",
+        priceLabel: "Franchise fee",
+        price: "₹8 Lakhs",
+        priceNote: "Excluding GST",
+        groups: [
+            {
+                icon: "vet",
+                title: "Veterinary feed supplements",
+                items: [
+                    "Animal feed supplements",
+                    "Mineral mixtures & tonics",
+                    "Vitamins & healthcare products",
+                    "Livestock nutrition solutions",
+                ],
+            },
+            {
+                icon: "irrigation",
+                title: "Drip irrigation products",
+                items: [
+                    "Drip irrigation systems",
+                    "Drip pipes & fittings",
+                    "Micro sprinklers",
+                    "Complete irrigation solutions",
+                ],
+            },
+        ],
+        whyChoose: [
+            "Trusted brand with strong market demand",
+            "Growing opportunities in agriculture & animal care",
+            "Comprehensive training & support",
+            "Marketing & sales support",
+            "Attractive business growth potential",
+        ],
+    },
+    {
+        title: "Agriculture Bio Products & Organic Products",
+        tagline: "Farm to family. Organic today, healthy tomorrow.",
+        priceLabel: "Business setup cost",
+        price: "₹15 Lakhs",
+        priceNote: "Excluding GST & franchise fee",
+        groups: [
+            {
+                icon: "organic",
+                title: "Our franchisee model",
+                items: [
+                    "Ready-made outlet setup & branding",
+                    "Wide range of agriculture bio products & organic products",
+                    "Marketing support & digital promotion",
+                    "Training & business development support",
+                    "Attractive business growth plan",
+                ],
+            },
+            {
+                icon: "bio",
+                title: "Our services",
+                items: [
+                    "Organic fertilizers & bio products",
+                    "Bio pesticides & plant growth promoters",
+                    "Seeds & agricultural inputs",
+                    "Organic food products",
+                    "Gardening & home agriculture products",
+                ],
+            },
+        ],
+        whyChoose: [
+            "Growing demand for organic products",
+            "Strong brand support",
+            "Low operational cost",
+            "Contribution to farmers & society",
+        ],
+    },
+];
+
+export const FRANCHISE_HIGHLIGHTS = [
+    "Proven business model",
+    "High growth potential",
+    "Complete product range",
+    "Training & marketing support",
+    "Pan India expansion plan",
 ];
 
 export const EXPANSION = ["Karnataka", "South India", "Pan-India"];

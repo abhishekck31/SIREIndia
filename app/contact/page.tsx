@@ -23,7 +23,7 @@ export default function ContactPage() {
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        const text = `*Legacy Investment Enquiry*\n\n*Name:* ${formData.firstName} ${formData.lastName}\n*Phone:* ${formData.phone}\n*Interest:* ${formData.interest}`;
+        const text = `*SIRE India Enquiry*\n\n*Name:* ${formData.firstName} ${formData.lastName}\n*Phone:* ${formData.phone}\n*Interest:* ${formData.interest}`;
         const url = whatsappLink(text);
         window.open(url, "_blank");
     };
@@ -165,6 +165,9 @@ export default function ContactPage() {
                                     >
                                         <option value="Sandalwood Investment">Sandalwood Investment</option>
                                         <option value="Managed Coffee Estate">Managed Coffee Estate</option>
+                                        <option value="Investment Plans">Investment Plans</option>
+                                        <option value="Card Scheme">Card Scheme</option>
+                                        <option value="Village Outlet Franchise">Village Outlet Franchise</option>
                                         <option value="General Enquiry">General Enquiry</option>
                                         <option value="Schedule Site Visit">Schedule Site Visit</option>
                                     </select>

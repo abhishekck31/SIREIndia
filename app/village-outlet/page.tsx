@@ -480,7 +480,9 @@ export default function VillageOutletPage() {
                         </li>
                         <li className="flex items-start gap-4">
                             <Globe className="mt-0.5 h-5 w-5 shrink-0 text-vo-yellow" />
-                            <span className="text-base text-white/90">{VILLAGE_OUTLET.website}</span>
+                            <a href={VILLAGE_OUTLET.websiteUrl} className="text-base text-white/90 hover:text-white">
+                                {VILLAGE_OUTLET.website}
+                            </a>
                         </li>
                         <li className="flex items-start gap-4">
                             <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-vo-yellow" />

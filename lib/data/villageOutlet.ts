@@ -17,7 +17,8 @@ export const VILLAGE_OUTLET = {
     kannadaTagline: "ಗ್ರಾಮೀಣ ಅಭಿವೃದ್ಧಿಗೆ ನಮ್ಮ ಸಹಯೋಗ",
     promise: "Right Product. Reliable Guidance. Convenient Farming Solutions.",
     email: "villageoutlet.info@gmail.com",
-    website: "villageoutlet.info",
+    website: "www.sireindia.com/village-outlet",
+    websiteUrl: "https://www.sireindia.com/village-outlet",
 };
 
 /** Numbers printed on the Village Outlet brand material (both are SIRE India numbers). */

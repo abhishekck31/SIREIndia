@@ -38,11 +38,10 @@ export default function LegacyPage() {
     ];
 
     // Leadership — managing director first, then directors, then advisors.
-    const team: { name: string; role: string; desc?: string; icon: React.ReactNode }[] = [
+    const team: { name: string; role: string; icon: React.ReactNode }[] = [
         {
             name: "Raja Reddy Sanna Madugala",
-            role: "Managing Director",
-            desc: "6 Years experience in Civil works and Farm land Developments.",
+            role: "Founder and CEO",
             icon: <Briefcase className="w-10 h-10 text-stone-700" />
         },
         {
@@ -63,7 +62,6 @@ export default function LegacyPage() {
         {
             name: "Prajwal MB Gowda",
             role: "Sandalwood Agronomist & Consultant",
-            desc: "MSc Botany. Expert in plantation management.",
             icon: <Sprout className="w-10 h-10 text-green-700" />
         },
     ];
@@ -194,7 +192,6 @@ export default function LegacyPage() {
                                     </div>
                                     <h4 className="text-xl font-bold text-stone-900 mb-1">{member.name}</h4>
                                     <span className="text-amber-600 font-bold text-[10px] uppercase tracking-widest mb-4 block">{member.role}</span>
-                                    {member.desc && <p className="text-stone-500 text-sm leading-relaxed">{member.desc}</p>}
                                 </motion.div>
                             ))}
                         </div>

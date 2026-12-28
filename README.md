@@ -3,3 +3,5 @@
 Website for SIRE India, built with Next.js.
 
 Live site: https://sire-india.vercel.app
+
+The customer login, payments and payouts are explained in [backend/README.md](backend/README.md).

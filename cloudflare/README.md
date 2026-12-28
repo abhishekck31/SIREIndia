@@ -14,6 +14,9 @@ The site never moves money. It keeps a record of payments that people make with 
 | Database | `sireindia-test`, made-up customers only | `sireindia` |
 | Build command | `npm run build:test` | `npm run build:cloudflare` |
 | Deploy command | `npx wrangler deploy --env test` | `npx wrangler deploy` |
+| Branch | `customer-portal` | `main` |
+
+A push to the branch builds and deploys that site by itself.
 
 ## Go live
 
@@ -45,7 +48,7 @@ The site never moves money. It keeps a record of payments that people make with 
 
 ## Try it on your computer
 
-You need Node 22.15 or newer.
+You need Node 22.15 or newer. Cloudflare builds with the version in `.nvmrc`.
 
 ```bash
 npm install

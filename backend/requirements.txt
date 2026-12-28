@@ -1,6 +1,0 @@
-Django>=5.2,<5.3
-Pillow>=12,<14
-segno>=1.6,<2
-python-dotenv>=1.1,<2
-
-# Only when DB_ENGINE=mysql (PythonAnywhere paid plans): pip install mysqlclient

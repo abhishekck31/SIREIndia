@@ -1,10 +1,10 @@
-const MAX_SIDE = 2000;
+import { shrinkBy } from "./pictureSize";
 
 /** Makes a phone screenshot small before it is sent, so uploads are quick on mobile data. */
 export async function shrinkImage(file: File): Promise<Blob> {
     try {
         const picture = await createImageBitmap(file);
-        const scale = Math.min(1, MAX_SIDE / Math.max(picture.width, picture.height));
+        const scale = shrinkBy(picture.width, picture.height, 2000, 900);
         const canvas = document.createElement("canvas");
         canvas.width = Math.round(picture.width * scale);
         canvas.height = Math.round(picture.height * scale);

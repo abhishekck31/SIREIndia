@@ -1,11 +1,10 @@
-// Address of the customer portal API (see backend/README.md), for example
-// https://yourname.pythonanywhere.com. While it is empty, the Login button stays hidden.
-const portalApiUrl = (process.env.PORTAL_API_URL || '').replace(/\/+$/, '');
+// The customer portal is on when it has a database (see cloudflare/README.md). Until then the Login button stays hidden.
+const portalOpen = Boolean(process.env.PORTAL_STORE_URL);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     env: {
-        NEXT_PUBLIC_PORTAL_OPEN: portalApiUrl ? '1' : '',
+        NEXT_PUBLIC_PORTAL_OPEN: portalOpen ? '1' : '',
     },
     images: {
         remotePatterns: [
@@ -21,12 +20,6 @@ const nextConfig = {
             { source: '/investment-plans', destination: '/#investment-plans', permanent: false },
             { source: '/card-scheme', destination: '/#card-scheme', permanent: false },
         ];
-    },
-    // The browser only ever talks to this site, so the login cookie stays on this site too.
-    async rewrites() {
-        return portalApiUrl
-            ? [{ source: '/api/portal/:path*', destination: `${portalApiUrl}/api/portal/:path*` }]
-            : [];
     },
     // Other sites may not show the portal's pages inside their own.
     async headers() {

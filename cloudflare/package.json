@@ -1,0 +1,19 @@
+{
+  "name": "sireindia-store",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "setup:local": "wrangler d1 execute sireindia --local --file schema.sql",
+    "seed": "tsx --env-file=../.env.local scripts/seed-demo.ts",
+    "admin": "tsx --env-file=../.env.local scripts/create-admin.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.177.0"
+  }
+}

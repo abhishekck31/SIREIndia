@@ -1,4 +1,5 @@
-import { randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
+import { Buffer } from "node:buffer";
+import { createHash, randomBytes, randomInt, scrypt, timingSafeEqual } from "node:crypto";
 import { ApiError } from "./errors";
 
 // 32 MB of memory and three passes for every guess, as OWASP recommends for scrypt.
@@ -21,6 +22,11 @@ export async function passwordMatches(password: string, stored: string | undefin
     const same = timingSafeEqual(await derive(password, Buffer.from(salt, "base64")), Buffer.from(key, "base64"));
     return same && stored !== undefined;
 }
+
+const digest = (text: string) => createHash("sha256").update(text).digest();
+
+/** Compares two secrets without telling, by its speed, how much of them is the same. */
+export const sameSecret = (a: string, b: string) => timingSafeEqual(digest(a), digest(b));
 
 const COMMON =
     /^(password|passw0rd|p@ssword|p@ssw0rd|qwerty|qwertyuiop|iloveyou|sunshine|princess|football|baseball|superman|welcome|admin|administrator|letmein|india|indian|sireindia|sire|abcdefgh|abcd|asdfghjkl|1qaz2wsx|1q2w3e4r)[\d@!#._-]*$/i;

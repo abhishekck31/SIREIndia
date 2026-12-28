@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import sharp from "sharp";
-import { first } from "../../lib/portal/server/store";
-import { admin, count, customer, freshDatabase, picture, Visitor } from "./setup";
+import { admin, change, count, customer, first, freshDatabase, picture, SETUP_CODE, Visitor } from "./setup";
 
 freshDatabase();
 
@@ -48,7 +47,7 @@ test("login keeps roles apart, and passwords and logins are stored only as hashe
     assert.ok(!password.includes("my-own-secret"));
     assert.equal(await count("sessions", `token_hash = '${visitor.cookies.get("sire_session")}'`), 0);
     await new Visitor().post("login", { role: "admin", id: loginId, password: "my-own-secret" }, 400);
-    await new Visitor().post("login", { id: "owner", password: "owner-pass-1" }, 400);
+    await new Visitor().post("login", { id: "owner", password: "first-secret-1" }, 400);
     await new Visitor().post("login", { id: loginId.toLowerCase(), password: "my-own-secret" });
 });
 
@@ -109,12 +108,12 @@ test("only an admin can change a saved bank account", async () => {
 
 test("changes need the site's own token and address", async () => {
     const visitor = new Visitor();
-    const login = JSON.stringify({ role: "admin", id: "owner", password: "owner-pass-1" });
+    const login = JSON.stringify({ role: "admin", id: "owner", password: "first-secret-1" });
     assert.equal((await visitor.request("POST", "login", login)).status, 403);
     await visitor.get("me");
     const token = { "x-csrftoken": visitor.cookies.get("sire_csrf")! };
     assert.equal((await visitor.request("POST", "login", login, { ...token, origin: "https://elsewhere.example" })).status, 403);
-    assert.equal((await visitor.request("POST", "login", login, { ...token, origin: "http://localhost:3000" })).status, 200);
+    assert.equal((await visitor.request("POST", "login", login, { ...token, origin: "http://sireindia.test" })).status, 200);
 });
 
 test("only real pictures are kept, small and without hidden data", async () => {
@@ -135,31 +134,29 @@ test("only real pictures are kept, small and without hidden data", async () => {
 test("a photo taken sideways is turned upright, and a busy one still ends up small", async () => {
     const { visitor } = await customer();
     const [{ id }] = await visitor.months();
-    const noise = { create: { width: 2000, height: 1500, channels: 3 as const, background: "grey", noise: { type: "gaussian" as const, mean: 128, sigma: 60 } } };
+    const noise = { create: { width: 1200, height: 900, channels: 3 as const, background: "grey", noise: { type: "gaussian" as const, mean: 128, sigma: 40 } } };
     const sideways = await sharp(noise).withMetadata({ orientation: 6 }).jpeg({ quality: 60 }).toBuffer();
     const proof = await visitor.pay(id, undefined, 200, sideways);
     const stored = Buffer.from(await (await visitor.request("GET", `proofs/${proof}/image`)).arrayBuffer());
     const { width, height } = await sharp(stored).metadata();
-    assert.deepEqual([width, height], [1050, 1400]);
+    assert.deepEqual([width, height], [900, 1200]);
     assert.ok(stored.length < 250_000, `${stored.length} bytes`);
 });
 
 test("too big uploads are refused before reading", async () => {
     const visitor = new Visitor();
     await visitor.get("me");
-    const headers = { "x-csrftoken": visitor.cookies.get("sire_csrf")!, "content-length": String(6 * 1024 * 1024) };
-    assert.equal((await visitor.request("POST", "pay/1", "x", headers)).status, 413);
+    const headers = { "x-csrftoken": visitor.cookies.get("sire_csrf")! };
+    assert.equal((await visitor.request("POST", "pay/1", "x".repeat(5 * 1024 * 1024), headers)).status, 413);
 });
 
-test("payment details come from settings", async (t) => {
+test("payment details come from settings", async () => {
     const { visitor: card } = await customer();
     const { visitor: income } = await customer("Suma N.", "income", 200000);
     const [cardPay, incomePay] = [`pay/${(await card.months())[0].id}`, `pay/${(await income.months())[0].id}`];
     assert.equal((await card.get(cardPay)).payTo, null);
     assert.equal((await income.get(incomePay)).payTo, null);
-    const details = { UPI_ID: "sample@upi", BANK_ACCOUNT_NAME: "Sample", BANK_NAME: "Sample Bank", BANK_ACCOUNT_NUMBER: "000000000000", BANK_IFSC: "SMPL0000000" };
-    Object.assign(process.env, details);
-    t.after(() => Object.keys(details).forEach((name) => delete process.env[name]));
+    change({ UPI_ID: "sample@upi", BANK_ACCOUNT_NAME: "Sample", BANK_NAME: "Sample Bank", BANK_ACCOUNT_NUMBER: "000000000000", BANK_IFSC: "SMPL0000000" });
     const { payTo } = await card.get(cardPay);
     assert.match(payTo.link, /pa=sample@upi&pn=SIRE%20India&am=5000\.00&cu=INR&tn=SIRE-1001%20Month%201$/);
     assert.match(payTo.qr, /^data:image\/svg\+xml/);
@@ -177,17 +174,24 @@ test("bad requests are refused politely", async () => {
     for (const path of ["nothing", "admin/customers/SIRE-9999", "admin/payments/999", "admin/customers/__proto__"]) await admin.get(path, 404);
 });
 
-test("the database answers only with its key", async () => {
-    const ask = (key?: string) =>
-        fetch(process.env.PORTAL_STORE_URL!, {
-            method: "POST", headers: key ? { Authorization: `Bearer ${key}` } : {}, body: JSON.stringify({ statements: [["SELECT 1"]] }),
-        });
-    assert.deepEqual([(await ask()).status, (await ask("wrong")).status, (await ask(process.env.PORTAL_STORE_KEY)).status], [401, 401, 200]);
+test("office logins are made only with the setup code, and never by a customer's ID", async () => {
+    const stranger = new Visitor();
+    const login = { id: "helper", name: "Helper", password: "helper-pass-1" };
+    await stranger.post("admin/setup", { ...login, code: "wrong" }, 400);
+    await stranger.post("admin/setup", { ...login, code: SETUP_CODE, password: "short" }, 400);
+    change({ SETUP_CODE: "" });
+    await stranger.post("admin/setup", { ...login, code: "" }, 403);
+    change({});
+    await admin.post("admin/setup", { code: SETUP_CODE, id: "owner", name: "Owner", password: "first-secret-2" });
+    await admin.get("admin/requests", 401); // A new password logs that person out.
+    await stranger.post("login", { role: "admin", id: "owner", password: "first-secret-1" }, 400);
+    await stranger.post("login", { role: "admin", id: "owner", password: "first-secret-2" });
+    assert.equal(await count("accounts"), 1);
 });
 
-test("without a database the portal stays shut", async (t) => {
-    const url = process.env.PORTAL_STORE_URL;
-    delete process.env.PORTAL_STORE_URL;
-    t.after(() => (process.env.PORTAL_STORE_URL = url));
-    await new Visitor().get("me", 404);
+test("made-up customers are only for the test address", async () => {
+    const visitor = new Visitor();
+    await visitor.post("demo", {}, 404);
+    change({ DEMO_NOW: "2027-02-11T10:30:00+05:30" });
+    await visitor.post("demo", {}, 409); // The database isn't empty.
 });

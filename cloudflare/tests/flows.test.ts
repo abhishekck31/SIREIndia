@@ -1,8 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { first, run } from "../../lib/portal/server/store";
-import type { Payout } from "../../lib/portal/api";
-import { admin, count, customer, freshDatabase, goTo, Visitor } from "./setup";
+import type { Payout } from "../../lib/portal/types";
+import { admin, change, count, customer, first, freshDatabase, goTo, run, Visitor } from "./setup";
 
 freshDatabase();
 
@@ -153,9 +152,8 @@ describe("Monthly Income Plan", () => {
         assert.equal(await count("payouts", "paid_on IS NOT NULL"), 0);
     });
 
-    test("when payouts start is a setting", async (t) => {
-        process.env.PAYOUT_START_MONTHS = "2";
-        t.after(() => delete process.env.PAYOUT_START_MONTHS);
+    test("when payouts start is a setting", async () => {
+        change({ PAYOUT_START_MONTHS: "2" });
         const { proof } = await start();
         await admin.post(`admin/payments/${proof}/accept`, { receivedOn: "2027-01-11" });
         assert.equal((await first<{ due_on: string }>("SELECT due_on FROM payouts WHERE number = 1"))!.due_on, "2027-03-11");

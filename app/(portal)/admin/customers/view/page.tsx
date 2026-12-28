@@ -1,7 +1,8 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
+import { withAddressId } from "@/components/portal/AddressId";
 import { AdminShell } from "@/components/portal/AdminShell";
 import { LoginDetailsDialog, ReasonDialog } from "@/components/portal/AdminDialogs";
 import { BankForm } from "@/components/portal/BankForm";
@@ -23,8 +24,7 @@ interface CustomerPage {
 
 type Open = { type: "bank" | "password" } | { type: "pay" | "undo"; payout: Payout } | null;
 
-export default function CustomerDetailPage({ params }: { params: Promise<{ id: string }> }) {
-    const { id } = use(params);
+export default withAddressId(function CustomerDetailPage({ id }) {
     const path = `admin/customers/${encodeURIComponent(id)}`;
     const { data, error, reload } = useApi<CustomerPage>(path);
     const [open, setOpen] = useState<Open>(null);
@@ -81,7 +81,7 @@ export default function CustomerDetailPage({ params }: { params: Promise<{ id: s
             )}
         </AdminShell>
     );
-}
+});
 
 function NewPassword({ path, name, close, done }: { path: string; name: string; close: () => void; done: (password: string) => void }) {
     const { busy, error, run } = useAction();
@@ -114,7 +114,7 @@ function CardPlan({ plan }: { plan: Plan }) {
                         <Cell mono right>{formatINR(item.amount)}</Cell>
                         <Cell className="font-mono">{item.transactionId}</Cell>
                         <Cell><Status value={item.status} /></Cell>
-                        <Cell>{item.proofId ? <PillLink href={`/admin/payments/${item.proofId}`}>{item.status === "pending" ? "Check" : "Open"}</PillLink> : " "}</Cell>
+                        <Cell>{item.proofId ? <PillLink href={`/admin/payments/check?id=${item.proofId}`}>{item.status === "pending" ? "Check" : "Open"}</PillLink> : " "}</Cell>
                     </tr>
                 ))}
             </DarkTable>
@@ -138,7 +138,7 @@ function IncomePlan({ plan, bank, editBank, pay, undo }: {
         <section className="space-y-4">
             <div className="flex flex-wrap items-center gap-4">
                 <h2 className="text-2xl font-bold tracking-tight">{PLAN_NAME.income}</h2>
-                {payment.proofId && <Link href={`/admin/payments/${payment.proofId}`} className="text-sm font-bold underline underline-offset-4 text-neutral-600 hover:text-orange-600">See the payment</Link>}
+                {payment.proofId && <Link href={`/admin/payments/check?id=${payment.proofId}`} className="text-sm font-bold underline underline-offset-4 text-neutral-600 hover:text-orange-600">See the payment</Link>}
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <Tile label="Invested" value={formatINR(plan.amount)} note={plan.startedOn ? `on ${formatDay(plan.startedOn)}` : <Status light value={payment.status} />} />

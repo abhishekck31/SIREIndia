@@ -6,13 +6,13 @@
  * the same time can't count a payment twice.
  */
 
-import type { PlanKind } from "../api";
+import { Buffer } from "node:buffer";
+import type { PlanKind } from "../../lib/portal/types";
 import { ApiError, alreadyChanged, notFound } from "./errors";
 import { config } from "./config";
 import { hashPassword, newPassword } from "./passwords";
 import { findProof, payoutCanBeMarked, type InstalmentRow, type PayoutRow, type ProofRow } from "./records";
 import * as rules from "./rules";
-import { compress } from "./screenshots";
 import { endOtherSessions, type Account } from "./sessions";
 import { first, mustFind, run, type Statement } from "./store";
 
@@ -38,7 +38,7 @@ export function cleanMobile(raw: string): string {
     throw new ApiError("Please enter a valid mobile number.", 400, "mobile");
 }
 
-function cleanTransactionId(raw: string): string {
+export function cleanTransactionId(raw: string): string {
     const value = raw.replace(/\s/g, "").toUpperCase();
     if (!/^[A-Z0-9/-]{6,40}$/.test(value)) {
         throw new ApiError("Please check the transaction ID. It has only letters and numbers.", 400, "transactionId");
@@ -214,14 +214,13 @@ function label(kind: PlanKind, item: Pick<InstalmentRow, "number" | "amount">): 
     return `${rules.PLAN_NAME[kind]}${kind === "card" ? ` Month ${item.number}` : ""}, ${rupees(item.amount)}`;
 }
 
-export async function sendProof(customer: Account, kind: PlanKind, item: InstalmentRow, transactionId: string, upload: unknown) {
+export async function sendProof(customer: Account, kind: PlanKind, item: InstalmentRow, transactionId: string, image: Uint8Array) {
     const id = cleanTransactionId(transactionId);
-    const image = await compress(upload);
     await run(
         mustFind("SELECT 1 FROM instalments WHERE id = ? AND status = 'due'", item.id),
         ["UPDATE instalments SET status = 'pending' WHERE id = ?", item.id],
         ["INSERT INTO proofs (instalment_id, transaction_id, sent_at) VALUES (?, ?, ?)", item.id, id, now()],
-        ["INSERT INTO screenshots (proof_id, image) VALUES ((SELECT MAX(id) FROM proofs), unhex(?))", image.toString("hex")],
+        ["INSERT INTO screenshots (proof_id, image) VALUES ((SELECT MAX(id) FROM proofs), unhex(?))", Buffer.from(image).toString("hex")],
         history(customer.id, customer.id, `Sent proof for ${label(kind, item)}, ID ${id}`),
     );
 }

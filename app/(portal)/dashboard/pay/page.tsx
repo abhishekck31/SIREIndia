@@ -1,9 +1,10 @@
 "use client";
 
-import { use, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Upload } from "lucide-react";
+import { withAddressId } from "@/components/portal/AddressId";
 import { CustomerShell } from "@/components/portal/CustomerShell";
 import { BigButton, CopyRow, Field, Label, Loading, Note, Problem } from "@/components/portal/ui";
 import { ApiError, post, useAction, useApi, type Person, type PlanKind } from "@/lib/portal/api";
@@ -23,8 +24,7 @@ interface Pay {
         | null;
 }
 
-export default function PayPage({ params }: { params: Promise<{ id: string }> }) {
-    const { id } = use(params);
+export default withAddressId(function PayPage({ id }) {
     const { data, error, reload } = useApi<Pay>(`pay/${id}`);
     return (
         <CustomerShell name={data?.customer.name ?? "My Account"}>
@@ -39,7 +39,7 @@ export default function PayPage({ params }: { params: Promise<{ id: string }> })
             )}
         </CustomerShell>
     );
-}
+});
 
 function Step({ number, title, children }: { number: number; title: React.ReactNode; children: React.ReactNode }) {
     return (

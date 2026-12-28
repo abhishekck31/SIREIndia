@@ -20,7 +20,7 @@ function Row({ proof }: { proof: Proof }) {
             <Cell mono>{proof.transactionId}</Cell>
             <Cell>{formatTime(proof.sentAt)}</Cell>
             <Cell><Status value={proof.status === "accepted" && proof.kind === "income" ? "received" : proof.status} /></Cell>
-            <Cell><PillLink href={`/admin/payments/${proof.id}`}>Open</PillLink></Cell>
+            <Cell><PillLink href={`/admin/payments/check?id=${proof.id}`}>Open</PillLink></Cell>
         </tr>
     );
 }

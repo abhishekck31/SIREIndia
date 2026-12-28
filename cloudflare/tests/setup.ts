@@ -5,62 +5,93 @@ import { after, before, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import sharp from "sharp";
 import { createTestHarness, unstable_splitSqlQuery as splitSql } from "wrangler";
-import { handle } from "../../lib/portal/server/handler";
-import { hashPassword } from "../../lib/portal/server/passwords";
-import { clock } from "../../lib/portal/server/rules";
-import { first, run, type Statement } from "../../lib/portal/server/store";
-import type { Dashboard, Instalment } from "./types";
+import type { Instalment, Plan } from "../../lib/portal/types";
 
 const here = new URL("..", import.meta.url).pathname;
-const schema = splitSql(readFileSync(`${here}schema.sql`, "utf8")).map((sql): Statement => [sql]);
+const schema = splitSql(readFileSync(`${here}schema.sql`, "utf8"));
 const TABLES = ["attempts", "events", "payouts", "screenshots", "proofs", "instalments", "plans", "requests", "banks", "sessions", "accounts"];
+export const SETUP_CODE = "test-setup-code";
+const ADDRESS = "http://sireindia.test";
+
+const site = createTestHarness({
+    workers: [{
+        config: {
+            name: "sireindia",
+            main: `${here}worker.ts`,
+            compatibility_date: "2026-12-01",
+            compatibility_flags: ["nodejs_compat"],
+            rules: [{ type: "Data", globs: ["**/*.avif"] }],
+            d1_databases: [{ binding: "DB", database_name: "sireindia" }],
+            durable_objects: { bindings: [{ name: "PORTAL", class_name: "PortalHelper" }] },
+            migrations: [{ tag: "v1", new_sqlite_classes: ["PortalHelper"] }],
+            vars: { TESTING: "1", SETUP_CODE },
+        },
+    }],
+});
+
+let database: D1Database;
+type Statement = [sql: string, ...values: (string | number | null)[]];
+
+/** Looks into the database directly. */
+export async function run(...statements: Statement[]): Promise<unknown[][]> {
+    const results = await database.batch(statements.map(([sql, ...values]) => database.prepare(sql).bind(...values)));
+    return results.map((result) => result.results);
+}
+
+export const first = async <Row>(...statement: Statement) => (await run(statement))[0][0] as Row | undefined;
+
+export const count = async (table: string, where = "1") =>
+    (await first<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table} WHERE ${where}`))!.n;
 
 export let admin: Visitor;
 
-/** Every test starts on 3 January 2027 with an empty database and one admin. */
-export function freshDatabase() {
-    const worker = createTestHarness({
-        workers: [{
-            config: {
-                name: "store", main: `${here}store.js`, compatibility_date: "2026-12-01",
-                d1_databases: [{ binding: "DB", database_name: "sireindia" }], vars: { STORE_KEY: "test-only" },
-            },
-        }],
-    });
-    before(async () => {
-        const { url } = await worker.listen();
-        const { STORE_KEY } = await worker.getWorker().getEnv(); // A key in .dev.vars wins over "test-only".
-        Object.assign(process.env, { PORTAL_STORE_URL: url.href, PORTAL_STORE_KEY: STORE_KEY });
-    });
-    after(() => worker.close());
-    beforeEach(async () => {
-        await run(...TABLES.map((name): Statement => [`DROP TABLE IF EXISTS ${name}`]), ...schema);
-        goTo("2027-01-03");
-        await run([
-            "INSERT INTO accounts (login_id, role, name, password, created_at) VALUES ('owner', 'admin', 'Owner', ?, '')",
-            await hashPassword("owner-pass-1"),
-        ]);
-        admin = new Visitor();
-        await admin.post("login", { role: "admin", id: "owner", password: "owner-pass-1" });
-    });
-}
+/** What every request brings along: the time it is, and settings that differ from the usual ones. */
+let now = "";
+export let settings: Record<string, string> = {};
 
 /** From now on it is 10:30 AM in India on this day. */
 export function goTo(day: string) {
-    clock.now = () => new Date(`${day}T10:30:00+05:30`);
+    now = `${day}T10:30:00+05:30`;
+}
+
+export function change(changed: Record<string, string>) {
+    settings = changed;
+}
+
+/** Every test starts on 3 January 2027 with an empty database and one admin. */
+export function freshDatabase() {
+    before(async () => {
+        await site.listen();
+        ({ DB: database } = await site.getWorker<{ DB: D1Database }>().getEnv());
+    });
+    after(() => site.close());
+    beforeEach(async () => {
+        await run(...TABLES.map((name): Statement => [`DROP TABLE IF EXISTS ${name}`]), ...schema.map((sql): Statement => [sql]));
+        goTo("2027-01-03");
+        change({});
+        admin = new Visitor();
+        await admin.post("admin/setup", { code: SETUP_CODE, id: "Owner", name: "Owner", password: "first-secret-1" });
+        await admin.post("login", { role: "admin", id: "owner", password: "first-secret-1" });
+    });
 }
 
 /** Someone with their own browser: keeps cookies and sends them back, as the website's pages do. */
 export class Visitor {
     readonly cookies = new Map<string, string>();
 
-    async request(method: string, path: string, body?: BodyInit, headers: Record<string, string> = {}): Promise<Response> {
-        const response = await handle(
-            new Request(`http://localhost:3000/api/portal/${path}`, {
-                method, body,
-                headers: { cookie: [...this.cookies].map(([name, value]) => `${name}=${value}`).join("; "), ...headers },
-            }),
-        );
+    async request(method: string, path: string, body?: BodyInit, headers: Record<string, string> = {}) {
+        // Packed here first, so that the size is known, as it is when a browser sends it.
+        const packed = body === undefined ? undefined : new Request(ADDRESS, { method: "POST", body });
+        const bytes = packed && Buffer.from(await packed.arrayBuffer());
+        const response = await site.fetch(`${ADDRESS}/api/portal/${path}`, {
+            method, body: bytes,
+            headers: {
+                cookie: [...this.cookies].map(([name, value]) => `${name}=${value}`).join("; "),
+                "x-test": JSON.stringify({ now, settings }),
+                ...(packed && { "content-type": packed.headers.get("content-type")!, "content-length": String(bytes!.length) }),
+                ...headers,
+            },
+        });
         for (const line of response.headers.getSetCookie()) {
             const [, name, value] = line.match(/^([^=]+)=([^;]*)/)!;
             this.cookies.set(name, value);
@@ -81,14 +112,14 @@ export class Visitor {
         return this.answer(await this.request("POST", path, body, { "x-csrftoken": this.cookies.get("sire_csrf")! }), status);
     }
 
-    private async answer(response: Response, status: number) {
+    private async answer(response: { status: number; json(): Promise<unknown> }, status: number) {
         const body = await response.json();
         assert.equal(response.status, status, JSON.stringify(body));
         return body;
     }
 
     async months(): Promise<Instalment[]> {
-        return ((await this.get("dashboard")) as Dashboard).plans[0].instalments;
+        return ((await this.get("dashboard")) as { plans: Plan[] }).plans[0].instalments;
     }
 
     /** Sends the screenshot and transaction ID. Returns the proof's id when it was taken. */
@@ -114,6 +145,3 @@ export async function customer(name = "Ramesh K.", plan = "card", amount = 5000,
     await visitor.post("password", { current: made.password, new: "my-own-secret" });
     return { visitor, loginId: made.customer.id as string };
 }
-
-export const count = async (table: string, where = "1") =>
-    (await first<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table} WHERE ${where}`))!.n;

@@ -6,7 +6,7 @@ import type { Bank, Instalment, Plan } from "@/lib/portal/api";
 import { formatDay } from "@/lib/portal/format";
 import { formatINR } from "@/lib/formatCurrency";
 
-const payLink = (item: Instalment) => `/dashboard/pay/${item.id}`;
+const payLink = (item: Instalment) => `/dashboard/pay?id=${item.id}`;
 const paidOf = (plan: Plan) => plan.instalments.filter((i) => i.status === "done");
 const nextOf = (plan: Plan) => plan.instalments.find((i) => i.status !== "done" && i.status !== "pending");
 /** The oldest payment that was sent back, so the customer sees why. */

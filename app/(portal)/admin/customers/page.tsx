@@ -84,7 +84,7 @@ export default function CustomersPage() {
                                     <Cell mono>{row.next && <>{formatDay(row.next.dueOn)} <span className="ml-3 text-amber-500">{formatINR(row.next.amount)}</span></>}</Cell>
                                 </>
                             )}
-                            <Cell><PillLink href={`/admin/customers/${row.customer.id}`}>Open</PillLink></Cell>
+                            <Cell><PillLink href={`/admin/customers/view?id=${row.customer.id}`}>Open</PillLink></Cell>
                         </tr>
                     ))}
                 </DarkTable>

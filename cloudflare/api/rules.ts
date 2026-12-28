@@ -1,17 +1,20 @@
 /** The dates and amounts of the two plans. The figures come from the website's own files in lib/data. */
 
-import * as card from "../../data/cardScheme";
-import * as income from "../../data/investmentPlans";
-import type { PlanKind } from "../api";
+import * as card from "../../lib/data/cardScheme";
+import * as income from "../../lib/data/investmentPlans";
+import type { PlanKind } from "../../lib/portal/types";
 import { config } from "./config";
 
 export const AMOUNTS: Record<PlanKind, number[]> = { card: card.MONTHLY_AMOUNTS, income: income.INVESTMENT_AMOUNTS };
 export const PLAN_NAME: Record<PlanKind, string> = { card: "Card Scheme", income: "Monthly Income Plan" };
 export const INCOME_MONTHS = income.DURATION_MONTHS;
 
-/** The time that records carry. DEMO_NOW pretends it is another moment, only with a local database. */
+/** The time that records carry. It is another moment only on the test address (DEMO_NOW) and in tests. */
 export const clock = {
-    now: (): Date => new Date((config().isLocal && process.env.DEMO_NOW) || Date.now()),
+    pretend: "",
+    now(): Date {
+        return new Date(this.pretend || config().demoNow || Date.now());
+    },
 };
 
 /** A moment in India time: "2027-01-05T10:30:00+05:30" */

@@ -20,7 +20,7 @@ export function AuthCard({ title, accent, text, admin, children }: {
                 ) : (
                     <>
                         <Image
-                            src="/assets/images/misty-coffee-estate.png" alt="" fill priority
+                            src="/assets/images/misty-coffee-estate-small.webp" alt="" fill priority
                             sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover"
                         />
                         <div className="absolute inset-0 bg-black/45" />

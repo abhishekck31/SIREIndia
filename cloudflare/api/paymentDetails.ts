@@ -1,7 +1,7 @@
 /** Where a customer sends the money. The details come from the environment, never from the code. */
 
 import QRCode from "qrcode";
-import type { PlanKind } from "../api";
+import type { PlanKind } from "../../lib/portal/types";
 import { config } from "./config";
 
 /**

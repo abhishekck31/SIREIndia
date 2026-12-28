@@ -1,6 +1,6 @@
 /** Reads records and turns them into what the website's pages show. */
 
-import type { Bank, Instalment, InstalmentStatus, Payout, Person, Plan, PlanKind, Proof } from "../api";
+import type { Bank, Instalment, InstalmentStatus, Payout, Person, Plan, PlanKind, Proof } from "../../lib/portal/types";
 import { config } from "./config";
 import { addDays, indiaTime, today } from "./rules";
 import { run, rows, type Statement } from "./store";

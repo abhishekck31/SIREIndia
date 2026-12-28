@@ -1,0 +1,42 @@
+// The whole website on Cloudflare: ready-made pages from "out", and the portal's API in cloudflare/worker.ts.
+{
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "sireindia",
+    "main": "cloudflare/worker.ts",
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": ["nodejs_compat"],
+    "assets": {
+        "directory": "out",
+        "binding": "ASSETS",
+        "not_found_handling": "404-page",
+        "run_worker_first": ["/api/*"]
+    },
+    "rules": [{ "type": "Data", "globs": ["**/*.avif"], "fallthrough": true }],
+    // Settings and secrets that were added in Cloudflare's dashboard stay as they are.
+    "keep_vars": true,
+    "d1_databases": [
+        { "binding": "DB", "database_name": "sireindia", "database_id": "893e236d-3793-46b5-a470-ab0eaa26ecc2" }
+    ],
+    "durable_objects": { "bindings": [{ "name": "PORTAL", "class_name": "PortalHelper" }] },
+    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PortalHelper"] }],
+
+    "env": {
+        // The test address: its own database, and only made-up customers, as they look on 11 February 2027.
+        "test": {
+            "name": "sireindia-test",
+            "d1_databases": [
+                { "binding": "DB", "database_name": "sireindia-test", "database_id": "7d701ec6-2c64-41d6-8218-bb164bdda1fc" }
+            ],
+            "durable_objects": { "bindings": [{ "name": "PORTAL", "class_name": "PortalHelper" }] },
+            "vars": {
+                "DEMO_NOW": "2027-02-11T10:30:00+05:30",
+                "UPI_ID": "sireindia@sample",
+                "UPI_NAME": "SIRE India (Sample)",
+                "BANK_ACCOUNT_NAME": "SIRE India (Sample)",
+                "BANK_NAME": "Sample Bank",
+                "BANK_ACCOUNT_NUMBER": "000000000000",
+                "BANK_IFSC": "SMPL0000000"
+            }
+        }
+    }
+}

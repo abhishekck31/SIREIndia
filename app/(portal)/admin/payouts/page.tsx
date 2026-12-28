@@ -45,7 +45,7 @@ export default function PayoutsPage() {
                         {payouts.map((payout) => (
                             <tr key={payout.id} className="h-16">
                                 <Cell mono>{formatDay(payout.dueOn)}</Cell>
-                                <Cell><Link href={`/admin/customers/${payout.customer.id}`} className="font-bold text-white text-base hover:text-amber-500">{payout.customer.name}</Link></Cell>
+                                <Cell><Link href={`/admin/customers/view?id=${payout.customer.id}`} className="font-bold text-white text-base hover:text-amber-500">{payout.customer.name}</Link></Cell>
                                 <Cell>Month {payout.month}</Cell>
                                 <Cell mono right>{formatINR(payout.amount)}</Cell>
                                 <Cell className="font-mono">{payout.transactionId}</Cell>

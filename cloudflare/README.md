@@ -1,86 +1,62 @@
-# SIRE India customer portal
+# SIRE India on Cloudflare
 
-Customer login, Card Scheme payments and Monthly Income Plan payouts.
+The whole website runs on Cloudflare's free plan, with the customer login, Card Scheme payments and Monthly Income Plan payouts.
 
-- **Screens and rules:** part of the website, on Vercel. Pages in `app/(portal)`, the API in `lib/portal/server`.
-- **Records and screenshots:** a Cloudflare D1 database, on the free plan. `store.js` in this folder is a small Worker that lets only the website's server in, with a secret key. `schema.sql` holds the tables.
+- **Pages:** ready-made files that `npm run build:cloudflare` puts in `out`. Cloudflare serves them by itself.
+- **Portal API:** `worker.ts` and `api/`, for everything under `/api/portal/`.
+- **Records and screenshots:** a D1 database. `schema.sql` holds the tables.
 
 The site never moves money. It keeps a record of payments that people make with their own UPI app or bank.
 
-## Put it on Cloudflare
+| | Test address | Real site |
+| --- | --- | --- |
+| Worker | `sireindia-test` | `sireindia` |
+| Database | `sireindia-test`, made-up customers only | `sireindia` |
+| Build command | `npm run build:test` | `npm run build:cloudflare` |
+| Deploy command | `npx wrangler deploy --env test` | `npx wrangler deploy` |
 
-You need Node 22 or newer, and a Cloudflare account that has a D1 database named `sireindia`. R2 isn't used, and the repository doesn't need to be connected to Cloudflare.
+## Go live
 
-1. **Get this folder ready.** Until the branch is merged, keep `-b customer-portal`.
-   ```bash
-   git clone -b customer-portal https://github.com/abhishekck31/sireindia.git
-   cd sireindia && npm install && cd cloudflare && npm install
-   ```
-2. **Sign in.** It opens Cloudflare in your browser. With more than one account, pick the one that has the database.
-   ```bash
-   npx wrangler login
-   ```
-3. **Make the tables.**
-   ```bash
-   npx wrangler d1 execute sireindia --remote --file schema.sql
-   ```
-4. **Publish the Worker.** It finds the database by its name and prints its address, `https://sireindia-store.<name>.workers.dev`.
-   ```bash
-   npx wrangler deploy
-   ```
-5. **Give it a secret key.** The first command makes one, the second asks you to paste it. Until this is done the Worker refuses everyone.
-   ```bash
-   openssl rand -base64 32
-   npx wrangler secret put STORE_KEY
-   ```
-6. **Vercel > sireindia > Settings > Environment Variables:** add the names below and redeploy. Choose **Preview** first to try this branch, and **Production** when you go live. The Login button appears only where `PORTAL_STORE_URL` is set.
+1. **Worker:** in Cloudflare, **Workers & Pages > Create application > From Git repository**, choose this repository, and enter the real site's name and commands from the table.
+2. **Settings > Variables and Secrets of the Worker:** add these as secrets. Never write them in this repository, because it is public.
 
-   | Name | Value |
+   | Name | What it is |
    | --- | --- |
-   | `PORTAL_STORE_URL` | the address from step 4 |
-   | `PORTAL_STORE_KEY` | the key from step 5 |
    | `UPI_ID`, `UPI_NAME` | where Card Scheme payments go |
    | `BANK_ACCOUNT_NAME`, `BANK_NAME`, `BANK_ACCOUNT_NUMBER`, `BANK_IFSC` | where Monthly Income Plan money goes |
+   | `SETUP_CODE` | a code of 12 or more characters that you make up, for the next step |
 
-7. **Make the first office login.** Copy `env.example` to `.env.local` in the top folder, put the address and key from steps 4 and 5 in it, then run this here. It asks for the password without showing it.
-   ```bash
-   npm run admin -- owner "Owner"
-   ```
-   Give each person in the office their own login, so the history shows who did what. Run it again to change a forgotten password. Delete `.env.local` afterwards, so that trying things on your computer never touches the real records.
-
-The key, the UPI ID and the bank account belong only in Cloudflare, Vercel and `.env.local`. This repository is public.
-
-After a change to `store.js` or `schema.sql`, run steps 3 and 4 again.
+3. **`/admin/setup`:** make a login for each person in the office with the setup code, so the history shows who did what. Then remove `SETUP_CODE` in Cloudflare. For a forgotten office password, add a new code and do this again.
+4. **Settings > Build:** add the build variable `PORTAL_OPEN` = `1`. The Login button appears on the site only then.
 
 ## Backup
 
-- **The last 7 days** are kept by Cloudflare by itself. To go back to a moment, which undoes everything after it:
-  ```bash
-  npx wrangler d1 time-travel restore sireindia --timestamp 2027-01-05T10:30:00+05:30
-  ```
-- **For longer,** download a copy once a month, records and screenshots in one file. Customers can't use the portal while it downloads, so do it at a quiet time. The file holds private details: keep it somewhere safe, never in this repository.
+- **The last 7 days** are kept by Cloudflare by itself: **D1 > sireindia > Time Travel** goes back to a moment, and undoes everything after it.
+- **For longer,** download a copy once a month, records and screenshots in one file. Do it at a quiet time, because the portal waits while it downloads. The file holds private details: keep it somewhere safe, never in this repository.
   ```bash
   npx wrangler d1 export sireindia --remote --output backup-2027-01.sql
   ```
-  To use a copy, run it into a new, empty database: `npx wrangler d1 execute <new name> --remote --file backup-2027-01.sql`. Then put the new name in `wrangler.jsonc` and run `npx wrangler deploy`.
+  To use a copy, run it into a new, empty database: `npx wrangler d1 execute <new name> --remote --file backup-2027-01.sql`. Then put the new database's name and ID in `wrangler.jsonc`.
 
-## Space
+## Free plan
 
-A phone screenshot of about 100 KB is stored as about 9 KB (AVIF, at least 640 pixels wide), with the amount and transaction ID still easy to read. With its records, one payment takes about 10.5 KB, so the free 500 MB holds roughly 40,000 payments.
-
-Passwords are checked on Vercel, not in the Worker: the free Worker may use only 10 milliseconds of computing for each request, and a safe password check needs more.
+- **Space:** a phone screenshot of about 100 KB is stored as about 9 KB (AVIF, at least 640 pixels wide), with the amount and transaction ID still easy to read. With its records, one payment takes about 10.5 KB, so the free 500 MB holds roughly 40,000 payments.
+- **Computing time:** a plain Worker may compute for only 10 milliseconds for each request, too short for a safe password check. So the API runs in Durable Objects, which may take 30 seconds. They keep nothing themselves.
 
 ## Try it on your computer
 
+You need Node 22.15 or newer.
+
 ```bash
-cp env.example .env.local
-cd cloudflare && echo "STORE_KEY=local-only" > .dev.vars
-npm run setup:local && npm run dev     # the database, on your computer only
-npm run seed                           # in a second terminal: made-up customers, prints their logins
-cd .. && npm run dev                   # the website
+npm install
+npm run build:test
+npm run portal:tables     # makes the tables, on your computer only
+npm run portal:dev        # the whole site on http://localhost:8787
 ```
 
-Customers log in at `/login`, the office at `/admin`. `npm test` in this folder runs every test on a real local D1 database.
+To fill the empty database with made-up customers, open the site and run this in the browser's console: `await fetch("/api/portal/me"); await (await fetch("/api/portal/demo", { method: "POST", body: "{}", headers: { "X-CSRFToken": document.cookie.match(/sire_csrf=([^;]+)/)[1] } })).json()`. It answers with their logins. Customers log in at `/login`, the office at `/admin`.
+
+`npm run portal:test` runs every test on Cloudflare's own software with a real local database.
 
 ## Rules the owner can change
 
@@ -92,6 +68,6 @@ Customers log in at `/login`, the office at `/admin`. `npm test` in this folder 
 | First Monthly Income Plan payout | one month after the money is received, then the same day every month | `PAYOUT_START_MONTHS` |
 | Marking a payout early | from 3 days before its date | `PAYOUT_EARLY_DAYS` |
 | Passwords | the office gives the first one, the customer picks their own at first login; the office can make a new one | `NEW_PASSWORD_AT_FIRST_LOGIN` |
-| Changing a payout bank account | only the office can | `saveBank` in `lib/portal/server/services.ts` |
+| Changing a payout bank account | only the office can | `saveBank` in `api/services.ts` |
 
-The capital names are optional settings in Vercel; `env.example` explains them. The plan amounts come from `lib/data/cardScheme.ts` and `lib/data/investmentPlans.ts`, the same files as the public pages. Plans that have started keep their old amounts.
+The names in capitals are variables of the Worker. The plan amounts come from `lib/data/cardScheme.ts` and `lib/data/investmentPlans.ts`, the same files as the public pages. Plans that have started keep their old amounts.

@@ -1,8 +1,9 @@
 "use client";
 
-import { use, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { withAddressId } from "@/components/portal/AddressId";
 import { AdminShell } from "@/components/portal/AdminShell";
 import { ReasonDialog } from "@/components/portal/AdminDialogs";
 import { BigButton, Field, Label, Loading, Note, Problem, Status, TextButton } from "@/components/portal/ui";
@@ -16,8 +17,7 @@ interface PaymentPage {
     alsoUsedFor: { customer: Person; kind: PlanKind; month: number }[];
 }
 
-export default function PaymentDetailPage({ params }: { params: Promise<{ id: string }> }) {
-    const { id } = use(params);
+export default withAddressId(function PaymentDetailPage({ id }) {
     const { data, error, reload } = useApi<PaymentPage>(`admin/payments/${id}`);
     return (
         <AdminShell>
@@ -25,7 +25,7 @@ export default function PaymentDetailPage({ params }: { params: Promise<{ id: st
             {data ? <Payment key={data.payment.status} {...data} reload={reload} /> : <Loading error={error} retry={reload} />}
         </AdminShell>
     );
-}
+});
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
     return (
@@ -48,7 +48,7 @@ function Payment({ today, payment, alsoUsedFor, reload }: PaymentPage & { reload
         e.preventDefault();
         run(async () => {
             await post(`admin/payments/${payment.id}/accept`, income ? { receivedOn } : {});
-            if (income) router.push(`/admin/customers/${payment.customer.id}`);
+            if (income) router.push(`/admin/customers/view?id=${payment.customer.id}`);
             else reload();
         });
     };
@@ -67,7 +67,7 @@ function Payment({ today, payment, alsoUsedFor, reload }: PaymentPage & { reload
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <h1 className="text-3xl font-bold tracking-tight">
                         {payment.customer.name}{" "}
-                        <Link href={`/admin/customers/${payment.customer.id}`} className="font-sans text-lg font-semibold text-neutral-500 underline underline-offset-4">{payment.customer.id}</Link>
+                        <Link href={`/admin/customers/view?id=${payment.customer.id}`} className="font-sans text-lg font-semibold text-neutral-500 underline underline-offset-4">{payment.customer.id}</Link>
                     </h1>
                     <Status light value={payment.status === "accepted" && income ? "received" : payment.status} />
                 </div>

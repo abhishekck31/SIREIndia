@@ -1,14 +1,17 @@
 /** Every address under /api/portal/: who may use it, and what it answers. */
 
+import { Buffer } from "node:buffer";
 import { randomBytes } from "node:crypto";
-import type { PlanKind } from "../api";
-import { config } from "./config";
+import { env } from "cloudflare:workers";
+import type { PlanKind } from "../../lib/portal/types";
+import { changeForTest, config } from "./config";
+import { addSampleCustomers } from "./demo";
 import { ApiError, notFound } from "./errors";
 import { payTo } from "./paymentDetails";
-import { checkNewPassword, hashPassword, passwordMatches } from "./passwords";
+import { checkNewPassword, hashPassword, passwordMatches, sameSecret } from "./passwords";
 import * as records from "./records";
 import * as rules from "./rules";
-import { MAX_UPLOAD_BYTES } from "./screenshots";
+import { compress, MAX_UPLOAD_BYTES } from "./screenshots";
 import * as services from "./services";
 import { endOtherSessions, endSession, signedInAccount, startSession, SESSION_SECONDS, type Account } from "./sessions";
 import { first, rows, run } from "./store";
@@ -46,13 +49,13 @@ class Visit {
         return this.cookies.get(TOKEN_COOKIE);
     }
 
-    /** Vercel sets this header itself, so a visitor can't make it up there. */
+    /** Cloudflare sets this header itself, so a visitor can't make it up. */
     get address() {
-        return (this.request.headers.get("x-forwarded-for") ?? "").split(",")[0].trim().slice(0, 45);
+        return this.request.headers.get("cf-connecting-ip") ?? "";
     }
 
     setCookie(name: string, value: string, path: string, maxAge: number, hidden: boolean) {
-        const secure = config().isLocal ? "" : "; Secure";
+        const secure = this.url.protocol === "https:" ? "; Secure" : "";
         this.setCookies.push(`${name}=${value}; Path=${path}; Max-Age=${maxAge}; SameSite=Lax${secure}${hidden ? "; HttpOnly" : ""}`);
     }
 
@@ -177,6 +180,44 @@ async function proofImage(visit: Visit, id: number) {
     });
 }
 
+/**
+ * Makes an office login, or gives an existing one a new password. It works only while the owner keeps
+ * a SETUP_CODE in Cloudflare, and only for someone who knows it.
+ */
+async function setUpAdmin(visit: Visit) {
+    const data = await visit.json();
+    const { setupCode } = config();
+    if (setupCode.length < 12) {
+        throw new ApiError("Setup is switched off. Add a SETUP_CODE of 12 or more characters in Cloudflare first.", 403);
+    }
+    await countTry({ key: "setup", tries: 10, minutes: 60 });
+    if (!sameSecret(String(data.code ?? ""), setupCode)) throw new ApiError("That setup code isn't right.", 400, "code");
+    const loginId = text(data, "id", "The Admin ID", 40).toLowerCase();
+    if (!/^[a-z0-9._-]{2,40}$/.test(loginId)) throw new ApiError("The Admin ID can have only letters and numbers.", 400, "id");
+    const name = text(data, "name", "The name", 80);
+    const password = typeof data.password === "string" && data.password.length <= 200 ? data.password : "";
+    checkNewPassword(password, loginId);
+    const at = rules.clock.now().toISOString();
+    const isAdmin = "(SELECT id FROM accounts WHERE login_id = ? AND role = 'admin')";
+    await run(
+        [
+            `INSERT INTO accounts (login_id, role, name, password, created_at) VALUES (?, 'admin', ?, ?, ?)
+             ON CONFLICT (login_id) DO UPDATE SET name = excluded.name, password = excluded.password WHERE role = 'admin'`,
+            loginId, name, await hashPassword(password), at,
+        ],
+        [`DELETE FROM sessions WHERE account_id = ${isAdmin}`, loginId],
+        [`INSERT INTO events (at, actor_id, text) VALUES (?, ${isAdmin}, 'Set up this office login with the setup code')`, at, loginId],
+        forgetTries("setup"),
+    );
+    return DONE;
+}
+
+/** Fills the empty database of the test address with made-up customers. */
+async function startDemo() {
+    if (!config().demoNow) throw notFound();
+    return addSampleCustomers();
+}
+
 // --- Customer --------------------------------------------------------------------------------
 
 async function dashboard(_: Visit, user: Account) {
@@ -225,7 +266,8 @@ async function pay(_: Visit, user: Account, id: number) {
 async function sendProof(visit: Visit, user: Account, id: number) {
     const { kind, item } = await payable(user, id);
     const form = await visit.request.formData().catch(() => new FormData());
-    await services.sendProof(user, kind, item, String(form.get("transactionId") ?? ""), form.get("screenshot"));
+    const transactionId = services.cleanTransactionId(String(form.get("transactionId") ?? ""));
+    await services.sendProof(user, kind, item, transactionId, await compress(form.get("screenshot")));
     return DONE;
 }
 
@@ -448,6 +490,8 @@ const EVERYONE: Record<string, Open> = {
     "POST password": changePassword,
     "POST requests": requestAccount,
     "GET proofs/:id/image": proofImage,
+    "POST admin/setup": setUpAdmin,
+    "POST demo": startDemo,
 };
 const CUSTOMER: Record<string, SignedIn> = {
     "GET dashboard": dashboard,
@@ -503,23 +547,30 @@ async function answer(visit: Visit): Answer {
 }
 
 /** Every change must come from this website's own pages, and be of a sensible size. */
-async function checkChange({ request, token }: Visit) {
-    if (Number(request.headers.get("content-length") ?? 0) > MAX_UPLOAD_BYTES + 100_000) {
+async function checkChange({ request, token, url }: Visit) {
+    const length = Number(request.headers.get("content-length") ?? Infinity); // Every browser says how much it sends.
+    if (length > MAX_UPLOAD_BYTES + 100_000) {
         throw new ApiError("That file is too big. Please send one under 4 MB.", 413);
     }
     const origin = request.headers.get("origin");
-    const host = request.headers.get("host") ?? new URL(request.url).host;
-    const fromHere = !origin || (URL.canParse(origin) && new URL(origin).host === host);
+    const fromHere = !origin || origin === url.origin;
     if (!fromHere || !token || request.headers.get("x-csrftoken") !== token) {
         throw new ApiError("This page was open for too long. Please reload it and try again.", 403);
     }
+}
+
+/** The automatic tests bring their own time and settings with each request. */
+function prepareTest(request: Request) {
+    const { now = "", settings = {} } = JSON.parse(request.headers.get("x-test") ?? "{}");
+    rules.clock.pretend = now;
+    changeForTest(settings);
 }
 
 export async function handle(request: Request): Promise<Response> {
     const visit = new Visit(request);
     let response: Response;
     try {
-        if (!config().storeUrl) throw notFound(); // The portal isn't switched on for this site.
+        if (env.TESTING === "1") prepareTest(request);
         const result = await answer(visit);
         response = result instanceof Response ? result : Response.json(result);
     } catch (problem) {

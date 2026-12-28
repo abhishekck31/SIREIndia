@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { shrinkBy } from "../../lib/portal/pictureSize";
-import * as rules from "../../lib/portal/server/rules";
+import * as rules from "../api/rules";
 
 test("₹1,00,000 pays ₹7,200 rising to ₹11,000", () => {
     const payouts = rules.incomePayouts(100000, "2027-01-11");

@@ -3,73 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
-export type PlanKind = "card" | "income";
+import type { Me } from "./types";
 
-export interface Person {
-    id: string;
-    name: string;
-    mobile: string;
-}
-
-export interface Me {
-    user: (Person & { role: "customer" | "admin"; mustChangePassword: boolean }) | null;
-}
-
-export type InstalmentStatus = "due" | "next" | "upcoming" | "overdue" | "sentBack" | "pending" | "done";
-
-export interface Instalment {
-    id: number;
-    month: number;
-    amount: number;
-    dueOn: string | null;
-    status: InstalmentStatus;
-    canPay: boolean;
-    transactionId: string;
-    proofId: number | null;
-    reason: string;
-}
-
-export interface Payout {
-    id: number;
-    month: number;
-    amount: number;
-    dueOn: string;
-    paidOn: string | null;
-    transactionId: string;
-    status: "paid" | "dueToday" | "overdue" | "next" | "upcoming";
-    canMark: boolean;
-}
-
-export interface Plan {
-    id: number;
-    kind: PlanKind;
-    amount: number;
-    bonus: number;
-    startedOn: string | null;
-    instalments: Instalment[];
-    payouts?: Payout[];
-}
-
-export interface Bank {
-    holder: string;
-    bankName: string;
-    number: string;
-    ifsc: string;
-}
-
-export interface Proof {
-    id: number;
-    customer: Person;
-    kind: PlanKind;
-    month: number;
-    dueOn: string | null;
-    amount: number;
-    transactionId: string;
-    status: "pending" | "accepted" | "rejected";
-    reason: string;
-    sentAt: string;
-    decidedAt: string | null;
-}
+export type { PlanKind, Person, Me, InstalmentStatus, Instalment, Payout, Plan, Bank, Proof } from "./types";
 
 export class ApiError extends Error {
     constructor(message: string, public status: number, public field?: string) {

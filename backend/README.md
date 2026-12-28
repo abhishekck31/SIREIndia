@@ -32,7 +32,7 @@ Customers log in at `/login`, the office at `/admin`. Run the tests with `python
 
 Use a paid plan for real customers: the free one has no MySQL for new accounts, 512 MB of space, and its web app stops after a month unless it is renewed. The free plan is fine for a trial with made-up customers (`DB_ENGINE=sqlite`).
 
-1. **Consoles > Bash:** get the code and install it.
+1. **Consoles > Bash:** get the code and install it. Until this branch is merged, add `-b customer-portal` after `git clone`.
    ```bash
    git clone https://github.com/abhishekck31/sireindia.git
    python3.13 -m venv ~/portal-venv && . ~/portal-venv/bin/activate

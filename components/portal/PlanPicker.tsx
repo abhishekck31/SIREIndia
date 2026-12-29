@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { SelectField } from "@/components/portal/ui";
 import type { PlanKind } from "@/lib/portal/api";
 import { PLAN_NAME } from "@/lib/portal/format";
+import { OPEN_PLANS } from "@/lib/portal/openPlans";
 import { DURATION_MONTHS as CARD_MONTHS, MONTHLY_AMOUNTS } from "@/lib/data/cardScheme";
 import { DURATION_MONTHS as INCOME_MONTHS, INVESTMENT_AMOUNTS } from "@/lib/data/investmentPlans";
 import { formatINR } from "@/lib/formatCurrency";
@@ -13,7 +14,7 @@ export interface PlanChoice {
     amount: string;
 }
 
-/** Choose one of the two plans, then one of the amounts that the website offers for it. */
+/** Choose one of the plans that are open, then one of the amounts that the website offers for it. */
 export function PlanPicker({ value, onChange }: { value: PlanChoice; onChange: (choice: PlanChoice) => void }) {
     const card = value.plan === "card";
     return (
@@ -21,7 +22,7 @@ export function PlanPicker({ value, onChange }: { value: PlanChoice; onChange: (
             <fieldset>
                 <legend className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-2">Choose Your Plan</legend>
                 <div className="grid sm:grid-cols-2 gap-3">
-                    {(["card", "income"] as const).map((kind) => (
+                    {OPEN_PLANS.map((kind) => (
                         <label
                             key={kind}
                             className={cn(

@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { Leaf, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { OPEN_PLANS } from "@/lib/portal/openPlans";
 import { cn } from "@/lib/utils";
 
 type NavLink = {
@@ -60,12 +61,9 @@ const navLinks: NavLink[] = [
     { name: "Contact", href: "/contact" },
 ];
 
-/** The customer portal is open once its address is set (see next.config.js). */
-const portalOpen = Boolean(process.env.NEXT_PUBLIC_PORTAL_OPEN);
-
 /** `account` replaces the Login button on the customer's own pages. */
 export function Navbar({ account }: { account?: ReactNode }) {
-    const login = portalOpen && (
+    const login = OPEN_PLANS.length > 0 && (
         <Link
             href="/login"
             className="rounded-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold uppercase tracking-[0.1em] px-5 py-2.5 shadow-[0_0_20px_rgba(217,119,6,0.4)] transition-colors"

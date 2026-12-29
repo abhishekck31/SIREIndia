@@ -25,7 +25,7 @@ const site = createTestHarness({
             d1_databases: [{ binding: "DB", database_name: "sireindia" }],
             durable_objects: { bindings: [{ name: "PORTAL", class_name: "PortalHelper" }] },
             migrations: [{ tag: "v1", new_sqlite_classes: ["PortalHelper"] }],
-            vars: { TESTING: "1", SETUP_CODE },
+            vars: { TESTING: "1", SETUP_CODE, OPEN_PLANS: "card,income" },
         },
     }],
 });

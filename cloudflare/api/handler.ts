@@ -4,10 +4,10 @@ import { Buffer } from "node:buffer";
 import { randomBytes } from "node:crypto";
 import { env } from "cloudflare:workers";
 import type { PlanKind } from "../../lib/portal/types";
-import { changeForTest, config } from "./config";
+import { changeForTest, config, isOpen } from "./config";
 import { addSampleCustomers, demoOnly, demoPage, openSample } from "./demo";
 import { ApiError, notFound } from "./errors";
-import { payTo } from "./paymentDetails";
+import { payDetails, payTo } from "./paymentDetails";
 import { checkNewPassword, hashPassword, passwordMatches, sameSecret } from "./passwords";
 import * as records from "./records";
 import * as rules from "./rules";
@@ -153,12 +153,17 @@ async function changePassword(visit: Visit) {
     return DONE;
 }
 
+/** The plan and amount that a customer asks for. */
+function openPlan(data: Data) {
+    const plan = services.cleanPlan(data.plan, data.amount);
+    if (!isOpen(plan.kind)) throw new ApiError("This plan can't be started online yet. Please call SIRE India.", 403, "plan");
+    return plan;
+}
+
 async function requestAccount(visit: Visit) {
-    const office = await first("SELECT id FROM accounts WHERE role = 'admin'");
-    if (!office) throw new ApiError("Online accounts aren't open yet. Please call SIRE India.", 403); // No one could answer.
     const data = await visit.json();
     if (data.website) return DONE; // A hidden box that only a spam program fills in.
-    const { kind, amount } = services.cleanPlan(data.plan, data.amount);
+    const { kind, amount } = openPlan(data);
     const name = text(data, "name", "Your name", 80);
     const mobile = services.cleanMobile(text(data, "mobile", "Your mobile number", 20));
     await countTry({ key: `request:${visit.address}`, tries: 10, minutes: 60 }, { key: `request:${mobile}`, tries: 5, minutes: 60 });
@@ -293,7 +298,7 @@ async function saveOwnBank(visit: Visit, user: Account) {
 
 async function requestAnotherPlan(visit: Visit, user: Account) {
     const data = await visit.json();
-    const { kind, amount } = services.cleanPlan(data.plan, data.amount);
+    const { kind, amount } = openPlan(data);
     const waiting = await rows("SELECT id FROM requests WHERE account_id = ? AND status = 'new'", user.id);
     if (waiting.length >= 5) throw new ApiError("SIRE India is still checking your earlier requests.");
     await services.requestPlan(kind, amount, user.name, user.mobile, user);
@@ -528,6 +533,7 @@ const ADMIN: Record<string, SignedIn> = {
     "POST admin/payments/:id/undo": undoPayment,
     "GET admin/customers": adminCustomers,
     "GET admin/payouts": adminPayouts,
+    "GET admin/pay-details": payDetails,
     "POST admin/payouts/:id/paid": payoutPaid,
     "POST admin/payouts/:id/undo": undoPayout,
 };

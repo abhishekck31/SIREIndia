@@ -224,9 +224,32 @@ test("on the test address, anyone can open the made-up people without a password
     await visitor.post("demo/open", { who: "constructor" }, 404);
 });
 
-test("no one can ask for an account before the office has a login", async () => {
-    await emptyDatabase();
+test("customers can ask only for the plans that are open", async () => {
+    const { visitor: ramesh } = await customer();
     const visitor = new Visitor();
-    await visitor.post("requests", { name: "Ramesh K.", mobile: "9999999999", plan: "card", amount: 5000 }, 403);
-    assert.equal(await count("requests"), 0);
+    const card = { name: "Lakshmi S.", mobile: "9999999998", plan: "card", amount: 5000 };
+    const income = { ...card, plan: "income", amount: 100000 };
+    change({ OPEN_PLANS: "none" });
+    await visitor.post("requests", card, 403);
+    change({ OPEN_PLANS: "card" });
+    await visitor.post("requests", card);
+    await visitor.post("requests", income, 403);
+    await ramesh.post("another-plan", income, 403);
+    assert.equal(await count("requests", "status = 'new'"), 1);
+});
+
+test("the office sees where customers pay, and what is missing or can't be right", async () => {
+    const { visitor: ramesh } = await customer();
+    await ramesh.get("admin/pay-details", 401);
+    const bank = ["BANK_ACCOUNT_NAME", "BANK_NAME", "BANK_ACCOUNT_NUMBER", "BANK_IFSC"];
+    assert.deepEqual(await admin.get("admin/pay-details"), { upi: null, bank: null, problems: { upi: ["UPI_ID"], bank } });
+    const right = { UPI_ID: "sample@upi", BANK_ACCOUNT_NAME: "Sample", BANK_NAME: "Sample Bank", BANK_ACCOUNT_NUMBER: "0000 0000 0000", BANK_IFSC: "smpl0000000" };
+    change(right);
+    const seen = await admin.get("admin/pay-details");
+    assert.equal(seen.upi.link, "upi://pay?pa=sample@upi&pn=SIRE%20India");
+    assert.deepEqual(seen.bank, { holder: "Sample", bankName: "Sample Bank", number: "000000000000", ifsc: "SMPL0000000" });
+    change({ ...right, UPI_ID: "sample", BANK_IFSC: "SMPL123" });
+    assert.deepEqual((await admin.get("admin/pay-details")).problems, { upi: ["UPI_ID"], bank: ["BANK_IFSC"] });
+    const [month] = await ramesh.months();
+    assert.equal((await ramesh.get(`pay/${month.id}`)).payTo, null);
 });

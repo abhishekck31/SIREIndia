@@ -30,7 +30,8 @@ A push to the branch builds and deploys that site by itself.
    | `SETUP_CODE` | a code of 12 or more characters that you make up, for the next step |
 
 3. **`/admin/setup`:** make a login for each person in the office with the setup code, so the history shows who did what. Then remove `SETUP_CODE` in Cloudflare. For a forgotten office password, add a new code and do this again.
-4. **Settings > Build:** add the build variable `PORTAL_OPEN` = `1`. Then build again. The Login button appears only then; until then, the customer pages go to the home page.
+4. **`/admin/pay-details`:** the office compares the UPI ID and bank account with its own UPI app and passbook. A detail that is missing or can't be right is named there, and customers can't pay until it's fixed.
+5. **Open the plans:** put `"card"`, `"income"` or both in `lib/portal/open-plans.json`, like `["card", "income"]`, and push to `main`. The Login button appears then. While the list is empty, the customer pages go to the home page.
 
 ## Backup
 

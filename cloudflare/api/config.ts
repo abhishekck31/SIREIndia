@@ -1,6 +1,8 @@
 /** Settings from the Worker's variables and secrets (README.md lists them). */
 
 import { env } from "cloudflare:workers";
+import openPlans from "../../lib/portal/open-plans.json";
+import type { PlanKind } from "../../lib/portal/types";
 
 /** The automatic tests may change settings for one request. Never on a real address. */
 let changed: Record<string, string> = {};
@@ -17,6 +19,12 @@ function whole(name: keyof Cloudflare.Env & string, normal: number, low: number,
     return value;
 }
 
+/** The plans that customers can ask for online. The office can always look after every plan. */
+export function isOpen(kind: PlanKind): boolean {
+    if (text("DEMO_NOW")) return true;
+    return (text("OPEN_PLANS") ? text("OPEN_PLANS").split(",") : (openPlans as string[])).includes(kind);
+}
+
 export const config = () => ({
     setupCode: text("SETUP_CODE"),
     demoNow: text("DEMO_NOW"),
@@ -25,8 +33,8 @@ export const config = () => ({
     bank: {
         holder: text("BANK_ACCOUNT_NAME"),
         bankName: text("BANK_NAME"),
-        number: text("BANK_ACCOUNT_NUMBER"),
-        ifsc: text("BANK_IFSC"),
+        number: text("BANK_ACCOUNT_NUMBER").replace(/\s/g, ""),
+        ifsc: text("BANK_IFSC").replace(/\s/g, "").toUpperCase(),
     },
     cardDueDay: whole("CARD_DUE_DAY", 5, 1, 28),
     payoutStartMonths: whole("PAYOUT_START_MONTHS", 1, 0, 12),

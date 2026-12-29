@@ -57,7 +57,7 @@ npm run portal:tables     # makes the tables, on your computer only
 npm run portal:dev        # the whole site on http://localhost:8787
 ```
 
-To fill the empty database with made-up customers, open the site and run this in the browser's console: `await fetch("/api/portal/me"); await (await fetch("/api/portal/demo", { method: "POST", body: "{}", headers: { "X-CSRFToken": document.cookie.match(/sire_csrf=([^;]+)/)[1] } })).json()`. It answers with their logins. Customers log in at `/login`, the office at `/admin`.
+Open http://localhost:8787/api/portal/demo to add made-up customers, and to open the site as one of them or as the office without a password. The same page is at `/api/portal/demo` on the test address. It never opens on the real site.
 
 `npm run portal:test` runs every test on Cloudflare's own software with a real local database.
 

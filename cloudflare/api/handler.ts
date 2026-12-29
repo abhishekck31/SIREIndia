@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 import { env } from "cloudflare:workers";
 import type { PlanKind } from "../../lib/portal/types";
 import { changeForTest, config } from "./config";
-import { addSampleCustomers } from "./demo";
+import { addSampleCustomers, demoOnly, demoPage, openSample } from "./demo";
 import { ApiError, notFound } from "./errors";
 import { payTo } from "./paymentDetails";
 import { checkNewPassword, hashPassword, passwordMatches, sameSecret } from "./passwords";
@@ -213,9 +213,22 @@ async function setUpAdmin(visit: Visit) {
 }
 
 /** Fills the empty database of the test address with made-up customers. */
-async function startDemo() {
-    if (!config().demoNow) throw notFound();
+async function startDemo({ url }: Visit) {
+    demoOnly(url);
     return addSampleCustomers();
+}
+
+async function showDemo({ url }: Visit) {
+    demoOnly(url);
+    return demoPage();
+}
+
+/** Opens a made-up customer or the made-up office, without a password. */
+async function openDemo(visit: Visit) {
+    demoOnly(visit.url);
+    const { session, page } = await openSample((await visit.json()).who);
+    visit.setSession(session);
+    return { page };
 }
 
 // --- Customer --------------------------------------------------------------------------------
@@ -491,7 +504,9 @@ const EVERYONE: Record<string, Open> = {
     "POST requests": requestAccount,
     "GET proofs/:id/image": proofImage,
     "POST admin/setup": setUpAdmin,
+    "GET demo": showDemo,
     "POST demo": startDemo,
+    "POST demo/open": openDemo,
 };
 const CUSTOMER: Record<string, SignedIn> = {
     "GET dashboard": dashboard,

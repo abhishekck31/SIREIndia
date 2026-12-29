@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import sharp from "sharp";
-import { admin, change, count, customer, first, freshDatabase, picture, SETUP_CODE, Visitor } from "./setup";
+import { admin, change, count, customer, emptyDatabase, first, freshDatabase, picture, SETUP_CODE, TEST_ADDRESS, Visitor } from "./setup";
 
 freshDatabase();
 
@@ -190,8 +190,36 @@ test("office logins are made only with the setup code, and never by a customer's
 });
 
 test("made-up customers are only for the test address", async () => {
-    const visitor = new Visitor();
-    await visitor.post("demo", {}, 404);
-    change({ DEMO_NOW: "2027-02-11T10:30:00+05:30" });
+    const DEMO_NOW = "2027-02-11T10:30:00+05:30";
+    const closed = async (visitor: Visitor) => {
+        await visitor.get("demo", 404);
+        await visitor.post("demo", {}, 404);
+        await visitor.post("demo/open", { who: "office" }, 404);
+    };
+    await closed(new Visitor());
+    await closed(new Visitor(TEST_ADDRESS)); // The right address, without the setting.
+    change({ DEMO_NOW });
+    await closed(new Visitor()); // The setting, at the real site's address.
+    const visitor = new Visitor(TEST_ADDRESS);
     await visitor.post("demo", {}, 409); // The database isn't empty.
+    await visitor.post("demo/open", { who: "office" }, 404); // Only the made-up people can be opened.
+});
+
+test("on the test address, anyone can open the made-up people without a password", async () => {
+    await emptyDatabase();
+    change({ DEMO_NOW: "2027-02-11T10:30:00+05:30" });
+    const visitor = new Visitor(TEST_ADDRESS);
+    const page = async () => (await visitor.request("GET", "demo")).text();
+    assert.match(await page(), /Add the made-up customers/);
+    await visitor.post("demo");
+    assert.match(await page(), /Open as the office/);
+
+    assert.deepEqual(await visitor.post("demo/open", { who: "card" }), { page: "/dashboard" });
+    assert.equal((await visitor.get("dashboard")).plans[0].kind, "card");
+    await visitor.post("demo/open", { who: "income" });
+    assert.equal((await visitor.get("dashboard")).plans[0].kind, "income");
+    await visitor.get("admin/payments", 401);
+    await visitor.post("demo/open", { who: "office" });
+    assert.equal((await visitor.get("admin/payments")).waiting.length, 1);
+    await visitor.post("demo/open", { who: "constructor" }, 404);
 });

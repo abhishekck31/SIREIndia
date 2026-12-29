@@ -12,6 +12,7 @@ const schema = splitSql(readFileSync(`${here}schema.sql`, "utf8"));
 const TABLES = ["attempts", "events", "payouts", "screenshots", "proofs", "instalments", "plans", "requests", "banks", "sessions", "accounts"];
 export const SETUP_CODE = "test-setup-code";
 const ADDRESS = "http://sireindia.test";
+export const TEST_ADDRESS = "http://sireindia-test.example.test";
 
 const site = createTestHarness({
     workers: [{
@@ -58,6 +59,9 @@ export function change(changed: Record<string, string>) {
     settings = changed;
 }
 
+export const emptyDatabase = () =>
+    run(...TABLES.map((name): Statement => [`DROP TABLE IF EXISTS ${name}`]), ...schema.map((sql): Statement => [sql]));
+
 /** Every test starts on 3 January 2027 with an empty database and one admin. */
 export function freshDatabase() {
     before(async () => {
@@ -66,7 +70,7 @@ export function freshDatabase() {
     });
     after(() => site.close());
     beforeEach(async () => {
-        await run(...TABLES.map((name): Statement => [`DROP TABLE IF EXISTS ${name}`]), ...schema.map((sql): Statement => [sql]));
+        await emptyDatabase();
         goTo("2027-01-03");
         change({});
         admin = new Visitor();
@@ -79,11 +83,13 @@ export function freshDatabase() {
 export class Visitor {
     readonly cookies = new Map<string, string>();
 
+    constructor(private readonly address = ADDRESS) {}
+
     async request(method: string, path: string, body?: BodyInit, headers: Record<string, string> = {}) {
         // Packed here first, so that the size is known, as it is when a browser sends it.
         const packed = body === undefined ? undefined : new Request(ADDRESS, { method: "POST", body });
         const bytes = packed && Buffer.from(await packed.arrayBuffer());
-        const response = await site.fetch(`${ADDRESS}/api/portal/${path}`, {
+        const response = await site.fetch(`${this.address}/api/portal/${path}`, {
             method, body: bytes,
             headers: {
                 cookie: [...this.cookies].map(([name, value]) => `${name}=${value}`).join("; "),

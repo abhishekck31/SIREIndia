@@ -9,7 +9,7 @@ import type { Instalment, Plan } from "../../lib/portal/types";
 
 const here = new URL("..", import.meta.url).pathname;
 const schema = splitSql(readFileSync(`${here}schema.sql`, "utf8"));
-const TABLES = ["attempts", "events", "payouts", "screenshots", "proofs", "instalments", "plans", "requests", "banks", "sessions", "accounts"];
+const TABLES = ["attempts", "events", "payouts", "screenshots", "proofs", "instalments", "plans", "requests", "banks", "sessions", "accounts", "partners"];
 export const SETUP_CODE = "test-setup-code";
 const ADDRESS = "http://sireindia.test";
 export const TEST_ADDRESS = "http://sireindia-test.example.test";

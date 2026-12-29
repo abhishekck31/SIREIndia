@@ -3,13 +3,14 @@
 import { Buffer } from "node:buffer";
 import { randomBytes } from "node:crypto";
 import { env } from "cloudflare:workers";
-import type { PlanKind } from "../../lib/portal/types";
+import type { PartnerKind, PlanKind } from "../../lib/portal/types";
 import { changeForTest, config, isOpen } from "./config";
 import { addSampleCustomers, demoOnly, demoPage, openSample } from "./demo";
 import { ApiError, notFound } from "./errors";
 import { payDetails, payTo } from "./paymentDetails";
 import { checkNewPassword, hashPassword, passwordMatches, sameSecret } from "./passwords";
 import * as records from "./records";
+import * as referrals from "./referrals";
 import * as rules from "./rules";
 import { compress, MAX_UPLOAD_BYTES } from "./screenshots";
 import * as services from "./services";
@@ -167,7 +168,8 @@ async function requestAccount(visit: Visit) {
     const name = text(data, "name", "Your name", 80);
     const mobile = services.cleanMobile(text(data, "mobile", "Your mobile number", 20));
     await countTry({ key: `request:${visit.address}`, tries: 10, minutes: 60 }, { key: `request:${mobile}`, tries: 5, minutes: 60 });
-    await services.requestPlan(kind, amount, name, mobile);
+    const partner = await referrals.partnerWithCode(text(data, "referral", "The referral code", 20, false));
+    await services.requestPlan(kind, amount, name, mobile, { partnerId: partner?.id });
     return DONE;
 }
 
@@ -311,25 +313,27 @@ async function requestAnotherPlan(visit: Visit, user: Account) {
     const { kind, amount } = openPlan(data);
     const waiting = await rows("SELECT id FROM requests WHERE account_id = ? AND status = 'new'", user.id);
     if (waiting.length >= 5) throw new ApiError("SIRE India is still checking your earlier requests.");
-    await services.requestPlan(kind, amount, user.name, user.mobile, user);
+    await services.requestPlan(kind, amount, user.name, user.mobile, { account: user });
     return DONE;
 }
 
 // --- Admin --------------------------------------------------------------------------------------
 
 async function adminRequests() {
-    type Row = { id: number; name: string; mobile: string; kind: PlanKind; amount: number; created_at: string; account_id: number | null };
-    const [requests, accounts] = (await run(
+    type Row = { id: number; name: string; mobile: string; kind: PlanKind; amount: number; created_at: string; account_id: number | null; partner_id: number | null };
+    const [requests, accounts, partners] = (await run(
         ["SELECT * FROM requests WHERE status = 'new' ORDER BY id"],
         [
             `SELECT id, login_id, name, mobile FROM accounts WHERE role = 'customer'
              AND mobile IN (SELECT mobile FROM requests WHERE status = 'new') ORDER BY id`,
         ],
-    )) as [Row[], Account[]];
+        ["SELECT * FROM partners WHERE id IN (SELECT partner_id FROM requests WHERE status = 'new')"],
+    )) as [Row[], Account[], referrals.PartnerRow[]];
     return {
         firstDue: rules.defaultFirstDue(rules.today()),
         requests: requests.map((row) => {
             const owner = accounts.find((account) => account.id === row.account_id);
+            const partner = partners.find(({ id }) => id === row.partner_id);
             return {
                 id: row.id,
                 name: row.name,
@@ -338,6 +342,7 @@ async function adminRequests() {
                 amount: row.amount,
                 sentAt: rules.indiaTime(row.created_at),
                 customer: owner ? records.person(owner) : null,
+                referredBy: partner ? referrals.showReferrer(partner) : null,
                 sameMobile: owner ? [] : accounts.filter((account) => account.mobile === row.mobile).map(records.person),
             };
         }),
@@ -457,6 +462,7 @@ async function adminCustomer(_: Visit, admin: Account, loginId: string) {
     return {
         today: rules.today(),
         customer: records.person(account),
+        referredBy: account.partner_id ? referrals.showReferrer(await referrals.findPartner(account.partner_id)) : null,
         plans: plans.map(({ plan }) => plan),
         bank: records.showBank(bank[0] as records.BankRow, admin.role),
         history: (events as { id: number; at: string; by: string; text: string }[]).map((event) => ({ ...event, at: rules.indiaTime(event.at) })),
@@ -471,6 +477,46 @@ async function saveCustomerBank(visit: Visit, admin: Account, loginId: string) {
 async function resetCustomerPassword(_: Visit, admin: Account, loginId: string) {
     const account = await findCustomer(loginId);
     return { customer: records.person(account), password: await services.resetPassword(admin, account) };
+}
+
+async function setCustomerReferrer(visit: Visit, admin: Account, loginId: string) {
+    const partner = await referrals.partnerWithCode(text(await visit.json(), "code", "The referral code", 20, false));
+    await services.setReferrer(admin, await findCustomer(loginId), partner && referrals.showReferrer(partner));
+    return DONE;
+}
+
+const adminPartners = async () => ({ partners: await referrals.listPartners() });
+
+async function adminPartner(_: Visit, __: Account, id: number) {
+    const partner = await referrals.showPartner(id);
+    const plans = await records.loadPlans("a.partner_id = ?", id);
+    return {
+        partner,
+        customers: plans.map(({ owner, plan }) => ({
+            planId: plan.id,
+            customer: owner,
+            kind: plan.kind,
+            amount: plan.amount,
+            paid: plan.instalments.filter((item) => item.status === "done").length,
+            payments: plan.instalments.length,
+        })),
+    };
+}
+
+const partnerFields = (data: Data) => ({
+    kind: text(data, "kind", "Employee or partner", 20) as PartnerKind,
+    name: text(data, "name", "The name", 80),
+    mobile: services.cleanMobile(text(data, "mobile", "The mobile number", 20)),
+    aadhaarLast4: text(data, "aadhaarLast4", "The last 4 digits of the Aadhaar number", 4),
+});
+
+async function addPartner(visit: Visit, admin: Account) {
+    return { partner: await referrals.addPartner(admin, partnerFields(await visit.json())) };
+}
+
+async function changePartner(visit: Visit, admin: Account, id: number) {
+    await referrals.changePartner(admin, id, partnerFields(await visit.json()));
+    return DONE;
 }
 
 /** One month's payouts. The current month also lists earlier ones that are still unpaid. */
@@ -545,6 +591,10 @@ const ADMIN: Record<string, SignedIn> = {
     "POST admin/payments/:id/reject": rejectPayment,
     "POST admin/payments/:id/undo": undoPayment,
     "GET admin/customers": adminCustomers,
+    "GET admin/partners": adminPartners,
+    "POST admin/partners": addPartner,
+    "GET admin/partners/:id": adminPartner,
+    "POST admin/partners/:id": changePartner,
     "GET admin/payouts": adminPayouts,
     "GET admin/pay-details": payDetails,
     "POST admin/payouts/:id/paid": payoutPaid,
@@ -554,6 +604,7 @@ const ADMIN_BY_NAME: Record<string, SignedInByName> = {
     "GET admin/customers/:user": adminCustomer,
     "POST admin/customers/:user/bank": saveCustomerBank,
     "POST admin/customers/:user/password": resetCustomerPassword,
+    "POST admin/customers/:user/referrer": setCustomerReferrer,
 };
 
 /** Allows only a signed-in person with this role. Others get 401, never a hint. */

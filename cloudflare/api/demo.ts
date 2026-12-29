@@ -1,11 +1,12 @@
 /** Made-up customers for the test address, as they would look on 11 February 2027. */
 
-import type { PaymentMethod, PlanKind } from "../../lib/portal/types";
+import type { PartnerKind, PaymentMethod, PlanKind } from "../../lib/portal/types";
 import sampleScreenshot from "../demo/sample-payment.avif";
 import { config } from "./config";
 import { ApiError, notFound } from "./errors";
 import { hashPassword } from "./passwords";
 import type { InstalmentRow } from "./records";
+import * as referrals from "./referrals";
 import { clock } from "./rules";
 import * as services from "./services";
 import { startSession, type Account } from "./sessions";
@@ -22,6 +23,13 @@ const INCOME: [name: string, amount: number, day: number][] = [
 
 /** Those who paid the second month at the office. */
 const OTHERWISE: Record<string, PaymentMethod> = { "Lakshmi S.": "cash", "Savitha R.": "cheque" };
+
+/** Who brings customers, with their made-up codes and the customers they brought. */
+const PARTNERS: [name: string, kind: PartnerKind, code: string, brought: string[]][] = [
+    ["Ravi Kumar", "employee", "RAVI4827", ["Ramesh K.", "Savitha R.", "Girish P."]],
+    ["Meena Shetty", "partner", "MEENA3659", ["Suma N.", "Manjunath B."]],
+    ["Arjun Gowda", "partner", "ARJUN7294", []],
+];
 
 /** Who can be opened without a password on the page below. */
 const OPEN: Record<string, { login: string; label: string; page: string }> = {
@@ -50,7 +58,8 @@ export async function addSampleCustomers() {
 
     async function start(name: string, kind: PlanKind, amount: number, day: string) {
         on(day);
-        await services.requestPlan(kind, amount, name, "+919999999999");
+        const partner = PARTNERS.findIndex(([, , , brought]) => brought.includes(name)) + 1;
+        await services.requestPlan(kind, amount, name, "+919999999999", { partnerId: partner || undefined });
         const { account } = await services.approveRequest(admin, await lastId("requests"), null, "");
         await run(["UPDATE accounts SET password = ?, must_change_password = 0 WHERE id = ?", password, account.id]);
         const planId = await lastId("plans");
@@ -66,6 +75,11 @@ export async function addSampleCustomers() {
     }
 
     try {
+        on(date(1, 2));
+        for (const [i, [name, kind, code]] of PARTNERS.entries()) {
+            const { id } = await referrals.addPartner(admin, { name, kind, mobile: `+91999999998${i}`, aadhaarLast4: "0000" });
+            await run(["UPDATE partners SET code = ? WHERE id = ?", code, id]);
+        }
         for (const [name, amount, paid] of CARD) {
             const { account, instalments } = await start(name, "card", amount, date(1, 3));
             for (let i = 0; i < paid; i++) await pay(account, "card", instalments[i], date(1 + i, 5), true, i ? OTHERWISE[name] : undefined);
@@ -83,7 +97,7 @@ export async function addSampleCustomers() {
         }
         on(date(2, 11));
         await services.requestPlan("income", 200000, "Anitha V.", "+919999999998");
-        await services.requestPlan("card", 5000, "Prakash M.", "+919999999997");
+        await services.requestPlan("card", 5000, "Prakash M.", "+919999999997", { partnerId: 1 });
     } finally {
         clock.pretend = "";
     }

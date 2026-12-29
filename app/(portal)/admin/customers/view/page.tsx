@@ -11,8 +11,8 @@ import { Today } from "@/components/portal/CustomerShell";
 import { MarkPaidDialog } from "@/components/portal/MarkPaidDialog";
 import { MethodPicker, PaymentForm } from "@/components/portal/PaymentForm";
 import { PayoutTable, sum } from "@/components/portal/PayoutTable";
-import { BigButton, Cell, DarkTable, Loading, Modal, PaidBy, PillButton, PillLink, Problem, Progress, Status, TextButton, Tile } from "@/components/portal/ui";
-import { post, useAction, useApi, type Bank, type Instalment, type Payout, type Person, type Plan, type PlanKind } from "@/lib/portal/api";
+import { BigButton, Cell, DarkTable, Field, Loading, Modal, PaidBy, PillButton, PillLink, Problem, Progress, Status, TextButton, Tile } from "@/components/portal/ui";
+import { post, useAction, useApi, type Bank, type Instalment, type Payout, type Person, type Plan, type PlanKind, type Referrer } from "@/lib/portal/api";
 import { formatAccountNumber, formatDay, formatMobile, formatTime, PLAN_NAME } from "@/lib/portal/format";
 import { methodsFor } from "@/lib/portal/methods";
 import { formatINR } from "@/lib/formatCurrency";
@@ -20,12 +20,13 @@ import { formatINR } from "@/lib/formatCurrency";
 interface CustomerPage {
     today: string;
     customer: Person;
+    referredBy: Referrer | null;
     plans: Plan[];
     bank: Bank | null;
     history: { id: number; at: string; by: string; text: string }[];
 }
 
-type Open = { type: "bank" | "password" } | { type: "add"; kind: PlanKind; item: Instalment } | { type: "pay" | "undo"; payout: Payout } | null;
+type Open = { type: "bank" | "password" | "referrer" } | { type: "add"; kind: PlanKind; item: Instalment } | { type: "pay" | "undo"; payout: Payout } | null;
 
 export default withAddressId(function CustomerDetailPage({ id }) {
     const path = `admin/customers/${encodeURIComponent(id)}`;
@@ -36,7 +37,7 @@ export default withAddressId(function CustomerDetailPage({ id }) {
     const done = () => { close(); reload(); };
 
     if (!data) return <AdminShell><Loading error={error} retry={reload} /></AdminShell>;
-    const { customer, plans, bank, history } = data;
+    const { customer, referredBy, plans, bank, history } = data;
     const payout = open && "payout" in open ? open.payout : null;
 
     return (
@@ -46,7 +47,14 @@ export default withAddressId(function CustomerDetailPage({ id }) {
         >
             <div className="flex flex-wrap justify-between gap-x-6 gap-y-2">
                 <Link href="/admin/customers" className="text-sm font-bold text-neutral-600 hover:text-orange-600">← Customers</Link>
-                <TextButton onClick={() => setOpen({ type: "password" })}>Make a new password</TextButton>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                    <span className="text-sm text-neutral-600">
+                        Came through:{" "}
+                        {referredBy ? <Link href={`/admin/referrals/view?id=${referredBy.id}`} className="font-bold text-black hover:text-orange-600">{referredBy.name}, {referredBy.code}</Link> : "no one"}
+                        <TextButton onClick={() => setOpen({ type: "referrer" })} className="ml-3" aria-label="Change who the customer came through">Change</TextButton>
+                    </span>
+                    <TextButton onClick={() => setOpen({ type: "password" })}>Make a new password</TextButton>
+                </div>
             </div>
 
             {plans.map((plan) => plan.kind === "card" ? (
@@ -74,6 +82,11 @@ export default withAddressId(function CustomerDetailPage({ id }) {
                     <BankForm path={`${path}/bank`} bank={bank} done={done} />
                 </Modal>
             )}
+            {open?.type === "referrer" && (
+                <Modal title="Came Through" note={`Who brought ${customer.name} to SIRE India?`} close={close}>
+                    <ReferrerForm path={`${path}/referrer`} code={referredBy?.code ?? ""} done={done} />
+                </Modal>
+            )}
             {open?.type === "password" && <NewPassword path={path} name={customer.name} close={close} done={(made) => { close(); setPassword(made); reload(); }} />}
             {open?.type === "add" && <AddPayment kind={open.kind} item={open.item} name={customer.name} close={close} />}
             {password && <LoginDetailsDialog customer={customer} password={password} close={() => setPassword("")} />}
@@ -87,6 +100,22 @@ export default withAddressId(function CustomerDetailPage({ id }) {
         </AdminShell>
     );
 });
+
+function ReferrerForm({ path, code: saved, done }: { path: string; code: string; done: () => void }) {
+    const [code, setCode] = useState(saved);
+    const { busy, error, run } = useAction();
+    const submit = (e: React.FormEvent) => {
+        e.preventDefault();
+        run(async () => { await post(path, { code }); done(); });
+    };
+    return (
+        <form onSubmit={submit} className="space-y-5">
+            <Field label="Referral Code" value={code} onChange={(e) => setCode(e.target.value)} required={false} maxLength={20} autoComplete="off" hint="Leave it empty if no one brought them." />
+            <Problem>{error}</Problem>
+            <BigButton busy={busy}>Save</BigButton>
+        </form>
+    );
+}
 
 function NewPassword({ path, name, close, done }: { path: string; name: string; close: () => void; done: (password: string) => void }) {
     const { busy, error, run } = useAction();

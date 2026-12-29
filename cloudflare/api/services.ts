@@ -8,12 +8,13 @@
 
 import { Buffer } from "node:buffer";
 import { METHOD_NAME, methodsFor, ONLINE_METHOD } from "../../lib/portal/methods";
-import type { PaymentMethod, PlanKind } from "../../lib/portal/types";
+import type { PaymentMethod, PlanKind, Referrer } from "../../lib/portal/types";
 import { ApiError, alreadyChanged, notFound } from "./errors";
 import { config } from "./config";
 import { hashPassword, newPassword } from "./passwords";
 import { findProof, payoutCanBeMarked, type InstalmentRow, type PayoutRow, type ProofRow } from "./records";
 import * as rules from "./rules";
+import { findPartner, showReferrer } from "./referrals";
 import { endOtherSessions, type Account } from "./sessions";
 import { first, mustFind, run, type Statement } from "./store";
 
@@ -83,12 +84,16 @@ interface RequestRow {
     kind: PlanKind;
     amount: number;
     account_id: number | null;
+    partner_id: number | null;
 }
 
-/** Asking for the same thing again before the office answers changes nothing. */
-export async function requestPlan(kind: PlanKind, amount: number, name: string, mobile: string, account?: Account): Promise<void> {
+/** Asking for the same thing again before the office answers changes nothing, except for a referral code that was left out. */
+export async function requestPlan(
+    kind: PlanKind, amount: number, name: string, mobile: string, { account, partnerId }: { account?: Account; partnerId?: number } = {},
+): Promise<void> {
     const id = account?.id ?? null;
-    const isNew = `NOT EXISTS (SELECT 1 FROM requests WHERE status = 'new' AND mobile = ? AND kind = ? AND amount = ? AND name = ? AND account_id IS ?)`;
+    const isSame = "status = 'new' AND mobile = ? AND kind = ? AND amount = ? AND name = ? AND account_id IS ?";
+    const isNew = `NOT EXISTS (SELECT 1 FROM requests WHERE ${isSame})`;
     const same = [mobile, kind, amount, name, id];
     const statements: Statement[] = [];
     if (account) {
@@ -101,6 +106,7 @@ export async function requestPlan(kind: PlanKind, amount: number, name: string, 
         `INSERT INTO requests (name, mobile, kind, amount, account_id, created_at) SELECT ?, ?, ?, ?, ?, ? WHERE ${isNew}`,
         name, mobile, kind, amount, id, now(), ...same,
     ]);
+    if (partnerId) statements.push([`UPDATE requests SET partner_id = ? WHERE ${isSame}`, partnerId, ...same]);
     await run(...statements);
 }
 
@@ -142,20 +148,21 @@ export async function approveRequest(admin: Account, requestId: number, firstDue
 
     const at = now();
     const password = accountId ? null : newPassword();
+    const broughtBy = request.partner_id ? showReferrer(await findPartner(request.partner_id)) : null;
     const statements = [requestIsWaiting(requestId)];
     if (password) {
         statements.push(
             [
-                `INSERT INTO accounts (login_id, role, name, mobile, password, must_change_password, created_at)
-                 SELECT 'SIRE-' || (COALESCE(MAX(CAST(SUBSTR(login_id, 6) AS INTEGER)), ${FIRST_CUSTOMER_NUMBER - 1}) + 1), 'customer', ?, ?, ?, ?, ?
+                `INSERT INTO accounts (login_id, role, name, mobile, password, must_change_password, created_at, partner_id)
+                 SELECT 'SIRE-' || (COALESCE(MAX(CAST(SUBSTR(login_id, 6) AS INTEGER)), ${FIRST_CUSTOMER_NUMBER - 1}) + 1), 'customer', ?, ?, ?, ?, ?, ?
                  FROM accounts WHERE role = 'customer'`,
                 request.name, request.mobile, await hashPassword(password),
-                config().newPasswordAtFirstLogin ? 1 : 0, at,
+                config().newPasswordAtFirstLogin ? 1 : 0, at, request.partner_id,
             ],
             [
                 `INSERT INTO events (at, actor_id, customer_id, text)
-                 SELECT ?, ?, id, 'Approved the account and made User ID ' || login_id FROM accounts ORDER BY id DESC LIMIT 1`,
-                at, admin.id,
+                 SELECT ?, ?, id, 'Approved the account and made User ID ' || login_id || ? FROM accounts ORDER BY id DESC LIMIT 1`,
+                at, admin.id, broughtBy ? `, came through ${broughtBy.name} (${broughtBy.code})` : "",
             ],
         );
     }
@@ -200,6 +207,14 @@ export async function resetPassword(admin: Account, customer: Account): Promise<
         history(admin.id, customer.id, "Made a new password for the customer"),
     );
     return password;
+}
+
+/** Says who brought the customer. No partner takes it off again. */
+export async function setReferrer(admin: Account, customer: Account, partner: Referrer | null): Promise<void> {
+    await run(
+        ["UPDATE accounts SET partner_id = ? WHERE id = ?", partner?.id ?? null, customer.id],
+        history(admin.id, customer.id, partner ? `Wrote down that ${partner.name} (${partner.code}) brought this customer` : "Took off who brought this customer"),
+    );
 }
 
 export async function saveBank(actor: Account, customer: Account, details: { holder: string; bankName: string; number: string; ifsc: string }) {

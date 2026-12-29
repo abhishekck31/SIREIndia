@@ -11,6 +11,7 @@ const TABS = [
     { name: "Account Requests", href: "/admin/requests" },
     { name: "Payments", href: "/admin/payments" },
     { name: "Customers", href: "/admin/customers" },
+    { name: "Referral Codes", href: "/admin/referrals" },
     { name: "Payouts Due", href: "/admin/payouts" },
     { name: "Pay Details", href: "/admin/pay-details" },
 ];

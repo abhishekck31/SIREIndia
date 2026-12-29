@@ -12,6 +12,7 @@ export interface Account {
     mobile: string;
     password: string;
     must_change_password: number;
+    partner_id: number | null;
 }
 
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");

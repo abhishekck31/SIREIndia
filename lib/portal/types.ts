@@ -9,6 +9,24 @@ export interface Person {
     mobile: string;
 }
 
+/** Someone who brings customers, by their referral code. */
+export interface Referrer {
+    id: number;
+    name: string;
+    code: string;
+}
+
+export type PartnerKind = "employee" | "partner";
+
+export interface Partner extends Referrer {
+    kind: PartnerKind;
+    mobile: string;
+    aadhaarLast4: string;
+    /** How many customers they brought, and how many of those have paid at least once. */
+    customers: number;
+    paying: number;
+}
+
 export interface Me {
     user: (Person & { role: "customer" | "admin"; mustChangePassword: boolean }) | null;
 }

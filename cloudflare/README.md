@@ -72,6 +72,7 @@ Open http://localhost:8787/api/portal/demo to add made-up customers, and to open
 | Wrong payment | the office sends it back with a reason, the customer sends new proof | `/admin/payments` |
 | First Monthly Income Plan payout | one month after the money is received, then the same day every month | `PAYOUT_START_MONTHS` |
 | Marking a payout early | from 3 days before its date | `PAYOUT_EARLY_DAYS` |
+| Referral codes | the office makes one for each employee or partner, and customers may type it in Create Account; the office sees who brought whom and pays any incentive by itself; only the last 4 digits of the Aadhaar number are kept | `/admin/referrals` and `api/referrals.ts` |
 | Passwords | the office gives the first one, the customer picks their own at first login; the office can make a new one | `NEW_PASSWORD_AT_FIRST_LOGIN` |
 | Changing a payout bank account | only the office can | `saveBank` in `api/services.ts` |
 

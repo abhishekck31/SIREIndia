@@ -1,4 +1,4 @@
-import type { PlanKind } from "@/lib/portal/api";
+import type { PartnerKind, PlanKind } from "@/lib/portal/api";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const LONG_MONTHS = [
@@ -7,6 +7,7 @@ const LONG_MONTHS = [
 ];
 
 export const PLAN_NAME: Record<PlanKind, string> = { card: "Card Scheme", income: "Monthly Income Plan" };
+export const PARTNER_KIND_NAME: Record<PartnerKind, string> = { employee: "Employee", partner: "Partner" };
 
 /** "2027-01-05" -> "05 Jan 2027". Never goes through a time zone, so the day can't shift. */
 export function formatDay(iso: string | null): string {

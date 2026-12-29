@@ -1,6 +1,6 @@
 /** Reads records and turns them into what the website's pages show. */
 
-import type { Bank, Instalment, InstalmentStatus, Payout, Person, Plan, PlanKind, Proof } from "../../lib/portal/types";
+import type { Bank, Instalment, InstalmentStatus, PaymentMethod, Payout, Person, Plan, PlanKind, Proof } from "../../lib/portal/types";
 import { config } from "./config";
 import { addDays, indiaTime, today } from "./rules";
 import { run, rows, type Statement } from "./store";
@@ -28,6 +28,7 @@ export interface InstalmentRow {
 interface LatestProofRow {
     id: number;
     instalment_id: number;
+    method: PaymentMethod;
     transaction_id: string;
     status: Proof["status"];
     reason: string;
@@ -44,6 +45,9 @@ export interface PayoutRow {
 export interface ProofRow {
     id: number;
     instalment_id: number;
+    method: PaymentMethod;
+    by_office: number;
+    has_picture: number;
     transaction_id: string;
     status: Proof["status"];
     reason: string;
@@ -93,6 +97,7 @@ function showInstalments(items: InstalmentRow[], latest: Map<number, LatestProof
             dueOn: item.due_on,
             status,
             canPay: canPay(item, items),
+            method: proof && item.status !== "due" ? proof.method : null,
             transactionId: proof && item.status !== "due" ? proof.transaction_id : "",
             proofId: proof?.id ?? null,
             reason: proof && status === "sentBack" ? proof.reason : "",
@@ -135,7 +140,7 @@ export async function loadPlans(where: string, ...values: (string | number)[]): 
         [`SELECT p.*, a.login_id, a.name, a.mobile ${from} ORDER BY p.id`, ...values],
         [`SELECT * FROM instalments WHERE plan_id IN ${chosen} ORDER BY plan_id, number`, ...values],
         [
-            `SELECT id, instalment_id, transaction_id, status, reason FROM proofs
+            `SELECT id, instalment_id, method, transaction_id, status, reason FROM proofs
              WHERE instalment_id IN (SELECT id FROM instalments WHERE plan_id IN ${chosen}) ORDER BY id`,
             ...values,
         ],
@@ -185,7 +190,7 @@ export function showBank(row: Partial<BankRow> | undefined, viewer: Account["rol
 }
 
 /** Proofs f with their instalment i, plan p and customer a. */
-export const PROOFS = `SELECT f.*, i.plan_id, i.number, i.amount, i.due_on, p.account_id, p.kind, a.login_id, a.name, a.mobile
+export const PROOFS = `SELECT f.*, EXISTS (SELECT 1 FROM screenshots s WHERE s.proof_id = f.id) AS has_picture, i.plan_id, i.number, i.amount, i.due_on, p.account_id, p.kind, a.login_id, a.name, a.mobile
     FROM proofs f JOIN instalments i ON i.id = f.instalment_id JOIN plans p ON p.id = i.plan_id JOIN accounts a ON a.id = p.account_id`;
 
 export const findProof = async (id: number) => (await rows<ProofRow>(`${PROOFS} WHERE f.id = ?`, id))[0];
@@ -197,7 +202,10 @@ export const showProof = (row: ProofRow): Proof => ({
     month: row.number,
     dueOn: row.due_on,
     amount: row.amount,
+    method: row.method,
     transactionId: row.transaction_id,
+    byOffice: Boolean(row.by_office),
+    hasPicture: Boolean(row.has_picture),
     status: row.status,
     reason: row.reason,
     sentAt: indiaTime(row.sent_at),

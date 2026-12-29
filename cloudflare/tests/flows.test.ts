@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
-import type { Payout } from "../../lib/portal/types";
-import { admin, change, count, customer, first, freshDatabase, goTo, run, Visitor } from "./setup";
+import { unstable_splitSqlQuery as splitSql } from "wrangler";
+import type { Payout, Proof } from "../../lib/portal/types";
+import { admin, change, count, customer, first, freshDatabase, goTo, picture, run, Visitor } from "./setup";
 
 freshDatabase();
+
+const changes = splitSql(readFileSync(new URL("../changes/2026-12-29-payment-methods.sql", import.meta.url).pathname, "utf8"));
 
 const payoutIds = async () => (await run(["SELECT id FROM payouts ORDER BY number"]))[0].map((row) => (row as { id: number }).id);
 
@@ -27,7 +31,7 @@ describe("Card Scheme", () => {
         months = await visitor.months();
         assert.deepEqual(months.slice(0, 3).map((m) => m.status), ["done", "next", "upcoming"]);
         const { history } = await admin.get(`admin/customers/${loginId}`);
-        assert.deepEqual([history[0].by, history[0].text], ["Owner", "Marked done: Card Scheme Month 1, ₹5,000, ID 123456789012"]);
+        assert.deepEqual([history[0].by, history[0].text], ["Owner", "Marked done: Card Scheme Month 1, ₹5,000, UPI ID 123456789012"]);
         assert.equal(history.at(-1).text, "Approved the account and made User ID SIRE-1001");
     });
 
@@ -157,6 +161,82 @@ describe("Monthly Income Plan", () => {
         const { proof } = await start();
         await admin.post(`admin/payments/${proof}/accept`, { receivedOn: "2027-01-11" });
         assert.equal((await first<{ due_on: string }>("SELECT due_on FROM payouts WHERE number = 1"))!.due_on, "2027-03-11");
+    });
+});
+
+describe("Ways to pay", () => {
+    test("a screenshot gets its plan's label by itself", async () => {
+        const { visitor: card } = await customer();
+        const { visitor: income } = await customer("Suma N.", "income", 200000);
+        await card.pay((await card.months())[0].id);
+        await income.pay((await income.months())[0].id, "UTR2027010301");
+        const { waiting } = await admin.get("admin/payments");
+        assert.deepEqual(waiting.map((p: Proof) => [p.method, p.hasPicture, p.byOffice]), [["upi", true, false], ["bank", true, false]]);
+        assert.equal((await card.months())[0].method, "upi");
+    });
+
+    test("a customer can write down cash or a cheque, and it counts only after the check", async () => {
+        const { visitor, loginId } = await customer();
+        const [one, two] = await visitor.months();
+        const cash = await visitor.payOtherwise(`pay/${one.id}`, "cash");
+        assert.deepEqual([(await visitor.months())[0].status, (await visitor.months())[0].method], ["pending", "cash"]);
+        await admin.post(`admin/payments/${cash}/accept`);
+        assert.equal((await visitor.months())[0].status, "done");
+
+        await visitor.payOtherwise(`pay/${two.id}`, "cheque", "12345", 400);
+        await visitor.payOtherwise(`pay/${two.id}`, "cheque", "", 400);
+        await visitor.payOtherwise(`pay/${two.id}`, "card", "123456", 400);
+        await visitor.payOtherwise(`pay/${two.id}`, "upi", "123456789012", 400); // UPI still needs its screenshot.
+        const cheque = await visitor.payOtherwise(`pay/${two.id}`, "cheque", "000123", 200, await picture());
+        const { payment } = await admin.get(`admin/payments/${cheque}`);
+        assert.deepEqual([payment.method, payment.transactionId, payment.hasPicture], ["cheque", "000123", true]);
+        await admin.post(`admin/payments/${cheque}/reject`, { reason: "The cheque came back" });
+        assert.deepEqual([(await visitor.months())[1].status, (await visitor.months())[1].method], ["sentBack", null]);
+        const { history } = await admin.get(`admin/customers/${loginId}`);
+        assert.equal(history[0].text, "Sent back: Card Scheme Month 2, ₹5,000, Cheque 000123. Reason: The cheque came back");
+        assert.equal(history[2].text, "Marked done: Card Scheme Month 1, ₹5,000, Cash");
+    });
+
+    test("the office can add a payment for a customer, and it still waits for the check", async () => {
+        const { visitor, loginId } = await customer("Suma N.", "income", 200000);
+        const [{ id }] = await visitor.months();
+        await visitor.payOtherwise(`admin/pay/${id}`, "cash", "", 401);
+        const proof = await admin.payOtherwise(`admin/pay/${id}`, "cheque", "000123");
+        await admin.payOtherwise(`admin/pay/${id}`, "cash", "", 409);
+        const [{ status, method }] = await visitor.months();
+        assert.deepEqual([status, method, await count("payouts")], ["pending", "cheque", 0]);
+        const { payment } = await admin.get(`admin/payments/${proof}`);
+        assert.deepEqual([payment.byOffice, payment.hasPicture, payment.customer.id], [true, false, loginId]);
+        assert.equal((await admin.request("GET", `proofs/${proof}/image`)).status, 404);
+        await admin.post(`admin/payments/${proof}/accept`, { receivedOn: "2027-01-03" });
+        assert.equal(await count("payouts"), 20);
+        const { history } = await admin.get(`admin/customers/${loginId}`);
+        assert.deepEqual([history[1].by, history[1].text], ["Owner", "Added a payment for Monthly Income Plan, ₹2,00,000, Cheque 000123"]);
+    });
+
+    test("cash never counts as a copied ID, and a cheque number is compared only with cheques", async () => {
+        const a = await customer("A", "card", 1000, "9999999991");
+        const b = await customer("B", "card", 1000, "9999999992");
+        const c = await customer("C", "card", 1000, "9999999993");
+        const pay = async (who: typeof a, method: string, id: string) => who.visitor.payOtherwise(`pay/${(await who.visitor.months())[0].id}`, method, id);
+        await pay(a, "cash", "");
+        const cash = await pay(b, "cash", "");
+        assert.deepEqual((await admin.get(`admin/payments/${cash}`)).alsoUsedFor, []);
+        await c.visitor.pay((await c.visitor.months())[0].id, "000123");
+        await admin.post(`admin/payments/${cash}/reject`, { reason: "It was a cheque" });
+        const cheque = await pay(b, "cheque", "000123");
+        assert.deepEqual((await admin.get(`admin/payments/${cheque}`)).alsoUsedFor, []);
+    });
+
+    test("a database from before keeps its payments, with the right labels", async () => {
+        const { visitor: card } = await customer();
+        const { visitor: income } = await customer("Suma N.", "income", 200000);
+        await card.pay((await card.months())[0].id);
+        await income.pay((await income.months())[0].id, "UTR2027010301");
+        await run(["ALTER TABLE proofs DROP COLUMN method"], ["ALTER TABLE proofs DROP COLUMN by_office"]);
+        await run(...changes.map((sql): [string] => [sql]));
+        const { waiting } = await admin.get("admin/payments");
+        assert.deepEqual(waiting.map((p: Proof) => [p.method, p.transactionId, p.hasPicture]), [["upi", "123456789012", true], ["bank", "UTR2027010301", true]]);
     });
 });
 

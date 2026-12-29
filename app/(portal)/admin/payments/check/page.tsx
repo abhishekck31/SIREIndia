@@ -7,7 +7,8 @@ import { withAddressId } from "@/components/portal/AddressId";
 import { AdminShell } from "@/components/portal/AdminShell";
 import { ReasonDialog } from "@/components/portal/AdminDialogs";
 import { BigButton, Field, Label, Loading, Note, Problem, Status, TextButton } from "@/components/portal/ui";
-import { post, proofImage, useAction, useApi, type Person, type PlanKind, type Proof } from "@/lib/portal/api";
+import { post, proofImage, useAction, useApi, type PaymentMethod, type Person, type PlanKind, type Proof } from "@/lib/portal/api";
+import { METHOD_NAME } from "@/lib/portal/methods";
 import { formatDay, formatMobile, formatTime, PLAN_NAME } from "@/lib/portal/format";
 import { formatINR } from "@/lib/formatCurrency";
 
@@ -36,6 +37,13 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
     );
 }
 
+const CHECK: Record<PaymentMethod, string> = {
+    upi: "Check that the ID matches the screenshot and the money has reached your account.",
+    bank: "Check that the ID matches the screenshot and the money has reached your account.",
+    cash: "Check that the office has received the full amount in cash.",
+    cheque: "Mark this only after the bank has cleared the cheque and the money is in your account.",
+};
+
 function Payment({ today, payment, alsoUsedFor, reload }: PaymentPage & { reload: () => void }) {
     const router = useRouter();
     const income = payment.kind === "income";
@@ -43,6 +51,8 @@ function Payment({ today, payment, alsoUsedFor, reload }: PaymentPage & { reload
     const [asking, setAsking] = useState<"reject" | "undo" | null>(null);
     const { busy, error, run } = useAction();
     const image = proofImage(payment.id);
+    const { method } = payment;
+    const from = payment.byOffice ? "the office" : payment.customer.name;
 
     const accept = (e: React.FormEvent) => {
         e.preventDefault();
@@ -56,11 +66,11 @@ function Payment({ today, payment, alsoUsedFor, reload }: PaymentPage & { reload
     return (
         <div className="grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-6 items-start">
             <section className="bg-stone-900 rounded-[2rem] p-6 text-center">
-                <p className="text-xs font-bold uppercase tracking-widest text-stone-400 mb-4">Payment Screenshot</p>
-                <a href={image} target="_blank" rel="noreferrer">
+                <p className="text-xs font-bold uppercase tracking-widest text-stone-400 mb-4">{method === "cash" || method === "cheque" ? "Picture" : "Payment Screenshot"}</p>
+                {payment.hasPicture ? <a href={image} target="_blank" rel="noreferrer">
                     {/* eslint-disable-next-line @next/next/no-img-element -- private, so it must not pass through the image cache */}
-                    <img src={image} alt={`Screenshot sent by ${payment.customer.name}`} className="max-h-[34rem] max-w-full mx-auto rounded-2xl" />
-                </a>
+                    <img src={image} alt={`Picture sent by ${from}`} className="max-h-[34rem] max-w-full mx-auto rounded-2xl" />
+                </a> : <p className="py-10 text-stone-400">No picture was added.</p>}
             </section>
 
             <form onSubmit={accept} className="bg-white rounded-[2rem] shadow-sm p-6 md:p-10 space-y-5">
@@ -71,24 +81,29 @@ function Payment({ today, payment, alsoUsedFor, reload }: PaymentPage & { reload
                     </h1>
                     <Status light value={payment.status === "accepted" && income ? "received" : payment.status} />
                 </div>
-                <p className="text-neutral-600 !mt-1">{formatMobile(payment.customer.mobile)}, sent {formatTime(payment.sentAt)}</p>
+                <p className="text-neutral-600 !mt-1">{formatMobile(payment.customer.mobile)}, {payment.byOffice ? "added by the office" : "sent"} {formatTime(payment.sentAt)}</p>
                 <div className="grid sm:grid-cols-2 gap-5">
                     <Fact label="Plan">{PLAN_NAME[payment.kind]}</Fact>
                     <Fact label={income ? "Investment" : "Amount"}>{formatINR(payment.amount)}</Fact>
                 </div>
-                {!income && <Fact label="Month">Month {payment.month}, due {formatDay(payment.dueOn)}</Fact>}
-                <Fact label="Transaction ID entered by customer"><span className="text-2xl tracking-wide break-all">{payment.transactionId}</span></Fact>
+                <div className="grid sm:grid-cols-2 gap-5">
+                    {!income && <Fact label="Month">Month {payment.month}, due {formatDay(payment.dueOn)}</Fact>}
+                    <Fact label="Paid By">{METHOD_NAME[method]}</Fact>
+                </div>
+                {payment.transactionId && (
+                    <Fact label={method === "cheque" ? "Cheque Number" : "Transaction ID"}><span className="text-2xl tracking-wide break-all">{payment.transactionId}</span></Fact>
+                )}
 
                 {alsoUsedFor.length > 0 && (
                     <Problem>
-                        This transaction ID was also sent for{" "}
+                        This {method === "cheque" ? "cheque number" : "transaction ID"} was also sent for{" "}
                         {alsoUsedFor.map((u) => `${u.customer.name} (${u.customer.id}), ${PLAN_NAME[u.kind]}${u.kind === "card" ? ` Month ${u.month}` : ""}`).join("; ")}.
                     </Problem>
                 )}
 
                 {payment.status === "pending" && (
                     <>
-                        <Note>Check that the ID matches the screenshot and the money has reached your account.</Note>
+                        <Note>{CHECK[method]}</Note>
                         {income && (
                             <Field label="Money Received On" type="date" max={today} value={receivedOn} onChange={(e) => setReceivedOn(e.target.value)} hint="The 20 payout dates are counted from this day." />
                         )}

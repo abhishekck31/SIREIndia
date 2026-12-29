@@ -128,6 +128,15 @@ export class Visitor {
         return ((await this.get("dashboard")) as { plans: Plan[] }).plans[0].instalments;
     }
 
+    /** Cash or a cheque, for oneself or as the office (admin/pay). Without a picture unless one is given. */
+    async payOtherwise(path: string, method: string, transactionId = "", status = 200, upload?: Buffer): Promise<number> {
+        const form = new FormData();
+        form.set("method", method);
+        form.set("transactionId", transactionId);
+        if (upload) form.set("screenshot", new Blob([new Uint8Array(upload)]), "photo.png");
+        return (await this.post(path, form, status)).proofId;
+    }
+
     /** Sends the screenshot and transaction ID. Returns the proof's id when it was taken. */
     async pay(instalmentId: number, transactionId = "123456789012", status = 200, upload?: Buffer): Promise<number> {
         const form = new FormData();

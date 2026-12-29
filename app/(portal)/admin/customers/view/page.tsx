@@ -2,16 +2,19 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { withAddressId } from "@/components/portal/AddressId";
 import { AdminShell } from "@/components/portal/AdminShell";
 import { LoginDetailsDialog, ReasonDialog } from "@/components/portal/AdminDialogs";
 import { BankForm } from "@/components/portal/BankForm";
 import { Today } from "@/components/portal/CustomerShell";
 import { MarkPaidDialog } from "@/components/portal/MarkPaidDialog";
+import { MethodPicker, PaymentForm } from "@/components/portal/PaymentForm";
 import { PayoutTable, sum } from "@/components/portal/PayoutTable";
-import { BigButton, Cell, DarkTable, Loading, Modal, PillButton, PillLink, Problem, Progress, Status, TextButton, Tile } from "@/components/portal/ui";
-import { post, useAction, useApi, type Bank, type Payout, type Person, type Plan } from "@/lib/portal/api";
+import { BigButton, Cell, DarkTable, Loading, Modal, PaidBy, PillButton, PillLink, Problem, Progress, Status, TextButton, Tile } from "@/components/portal/ui";
+import { post, useAction, useApi, type Bank, type Instalment, type Payout, type Person, type Plan, type PlanKind } from "@/lib/portal/api";
 import { formatAccountNumber, formatDay, formatMobile, formatTime, PLAN_NAME } from "@/lib/portal/format";
+import { methodsFor } from "@/lib/portal/methods";
 import { formatINR } from "@/lib/formatCurrency";
 
 interface CustomerPage {
@@ -22,7 +25,7 @@ interface CustomerPage {
     history: { id: number; at: string; by: string; text: string }[];
 }
 
-type Open = { type: "bank" | "password" } | { type: "pay" | "undo"; payout: Payout } | null;
+type Open = { type: "bank" | "password" } | { type: "add"; kind: PlanKind; item: Instalment } | { type: "pay" | "undo"; payout: Payout } | null;
 
 export default withAddressId(function CustomerDetailPage({ id }) {
     const path = `admin/customers/${encodeURIComponent(id)}`;
@@ -47,10 +50,11 @@ export default withAddressId(function CustomerDetailPage({ id }) {
             </div>
 
             {plans.map((plan) => plan.kind === "card" ? (
-                <CardPlan key={plan.id} plan={plan} />
+                <CardPlan key={plan.id} plan={plan} add={(item) => setOpen({ type: "add", kind: "card", item })} />
             ) : (
                 <IncomePlan
                     key={plan.id} plan={plan} bank={bank} editBank={() => setOpen({ type: "bank" })}
+                    add={(item) => setOpen({ type: "add", kind: "income", item })}
                     pay={(p) => setOpen({ type: "pay", payout: p })} undo={(p) => setOpen({ type: "undo", payout: p })}
                 />
             ))}
@@ -71,6 +75,7 @@ export default withAddressId(function CustomerDetailPage({ id }) {
                 </Modal>
             )}
             {open?.type === "password" && <NewPassword path={path} name={customer.name} close={close} done={(made) => { close(); setPassword(made); reload(); }} />}
+            {open?.type === "add" && <AddPayment kind={open.kind} item={open.item} name={customer.name} close={close} />}
             {password && <LoginDetailsDialog customer={customer} password={password} close={() => setPassword("")} />}
             {open?.type === "pay" && payout && <MarkPaidDialog payout={payout} name={customer.name} bank={bank} close={close} done={done} />}
             {open?.type === "undo" && payout && (
@@ -95,7 +100,20 @@ function NewPassword({ path, name, close, done }: { path: string; name: string; 
     );
 }
 
-function CardPlan({ plan }: { plan: Plan }) {
+/** For cash, a cheque, or a screenshot that the customer gave to the office instead of sending it here. */
+function AddPayment({ kind, item, name, close }: { kind: PlanKind; item: Instalment; name: string; close: () => void }) {
+    const router = useRouter();
+    const methods = methodsFor(kind);
+    const [method, setMethod] = useState(methods[1]);
+    return (
+        <Modal title="Add a Payment" note={`${name}, ${kind === "card" ? `Month ${item.month}` : PLAN_NAME.income}, ${formatINR(item.amount)}`} close={close}>
+            <MethodPicker methods={methods} value={method} onChange={setMethod} />
+            <PaymentForm key={method} path={`admin/pay/${item.id}`} method={method} button="Add and Check" done={(proofId) => router.push(`/admin/payments/check?id=${proofId}`)} />
+        </Modal>
+    );
+}
+
+function CardPlan({ plan, add }: { plan: Plan; add: (item: Instalment) => void }) {
     const paid = plan.instalments.filter((i) => i.status === "done");
     const total = sum(plan.instalments);
     return (
@@ -106,15 +124,18 @@ function CardPlan({ plan }: { plan: Plan }) {
                 <Tile label="Paid so far" value={formatINR(sum(paid))} note={`of ${formatINR(total)}`}><Progress part={paid.length} whole={plan.instalments.length} /></Tile>
                 <Tile label="Total they receive" value={formatINR(total + plan.bonus)} note={`with the ${formatINR(plan.bonus)} bonus, after all ${plan.instalments.length} payments`} />
             </div>
-            <DarkTable head={["Month", "Due Date", ">Amount", "Transaction ID", "Status", ""]}>
+            <DarkTable head={["Month", "Due Date", ">Amount", "Paid By", "Status", ""]}>
                 {plan.instalments.map((item) => (
                     <tr key={item.id} className="h-12">
                         <Cell className="font-bold text-white">Month {item.month}</Cell>
                         <Cell mono>{formatDay(item.dueOn)}</Cell>
                         <Cell mono right>{formatINR(item.amount)}</Cell>
-                        <Cell className="font-mono">{item.transactionId}</Cell>
+                        <Cell><PaidBy {...item} /></Cell>
                         <Cell><Status value={item.status} /></Cell>
-                        <Cell>{item.proofId ? <PillLink href={`/admin/payments/check?id=${item.proofId}`}>{item.status === "pending" ? "Check" : "Open"}</PillLink> : " "}</Cell>
+                        <Cell>
+                            {item.canPay ? <PillButton onClick={() => add(item)}>Add Payment</PillButton>
+                                : item.proofId ? <PillLink href={`/admin/payments/check?id=${item.proofId}`}>{item.status === "pending" ? "Check" : "Open"}</PillLink> : " "}
+                        </Cell>
                     </tr>
                 ))}
             </DarkTable>
@@ -122,10 +143,11 @@ function CardPlan({ plan }: { plan: Plan }) {
     );
 }
 
-function IncomePlan({ plan, bank, editBank, pay, undo }: {
+function IncomePlan({ plan, bank, editBank, add, pay, undo }: {
     plan: Plan;
     bank: Bank | null;
     editBank: () => void;
+    add: (item: Instalment) => void;
     pay: (payout: Payout) => void;
     undo: (payout: Payout) => void;
 }) {
@@ -139,6 +161,7 @@ function IncomePlan({ plan, bank, editBank, pay, undo }: {
             <div className="flex flex-wrap items-center gap-4">
                 <h2 className="text-2xl font-bold tracking-tight">{PLAN_NAME.income}</h2>
                 {payment.proofId && <Link href={`/admin/payments/check?id=${payment.proofId}`} className="text-sm font-bold underline underline-offset-4 text-neutral-600 hover:text-orange-600">See the payment</Link>}
+                {payment.canPay && <PillButton onClick={() => add(payment)}>Add Payment</PillButton>}
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
                 <Tile label="Invested" value={formatINR(plan.amount)} note={plan.startedOn ? `on ${formatDay(plan.startedOn)}` : <Status light value={payment.status} />} />

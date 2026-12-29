@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Leaf, Menu, X } from "lucide-react";
@@ -60,7 +60,19 @@ const navLinks: NavLink[] = [
     { name: "Contact", href: "/contact" },
 ];
 
-export function Navbar() {
+/** The customer portal is open once its address is set (see next.config.js). */
+const portalOpen = Boolean(process.env.NEXT_PUBLIC_PORTAL_OPEN);
+
+/** `account` replaces the Login button on the customer's own pages. */
+export function Navbar({ account }: { account?: ReactNode }) {
+    const login = portalOpen && (
+        <Link
+            href="/login"
+            className="rounded-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold uppercase tracking-[0.1em] px-5 py-2.5 shadow-[0_0_20px_rgba(217,119,6,0.4)] transition-colors"
+        >
+            Login
+        </Link>
+    );
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
     const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
@@ -141,6 +153,7 @@ export function Navbar() {
                                 )}
                             </div>
                         ))}
+                        {account ?? login}
                     </nav>
 
                     {/* Mobile Menu Button - Prominent for UX */}
@@ -202,6 +215,9 @@ export function Navbar() {
                                 </div>
                             </div>
                         ))}
+                        {(account ?? login) && (
+                            <div className="flex" onClick={() => setIsOpen(false)}>{account ?? login}</div>
+                        )}
                         <div className="pt-8 mt-4 border-t border-black/5">
                             <Button
                                 href="/contact"

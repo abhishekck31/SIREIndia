@@ -6,9 +6,19 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build:cloudflare": "SITE_HOST=cloudflare next build && cp cloudflare/_headers cloudflare/_redirects out/",
+    "build:test": "PORTAL_OPEN=1 npm run build:cloudflare",
+    "portal:tables": "wrangler d1 execute sireindia-test --env test --local --file cloudflare/schema.sql",
+    "portal:dev": "wrangler dev --env test",
+    "portal:check": "tsc --noEmit -p cloudflare",
+    "portal:test": "tsx --import ./cloudflare/tests/register.mjs --test cloudflare/tests/*.test.ts"
   },
   "dependencies": {
+    "@jsquash/avif": "^2.1.1",
+    "@jsquash/jpeg": "^1.6.0",
+    "@jsquash/png": "^3.1.1",
+    "@jsquash/resize": "^2.1.1",
     "@radix-ui/react-avatar": "^1.1.11",
     "@radix-ui/react-slot": "^1.2.4",
     "@studio-freight/lenis": "^1.0.42",
@@ -21,6 +31,7 @@
     "lucide-react": "^0.562.0",
     "next": "16.1.2",
     "next-themes": "^0.4.6",
+    "qrcode": "^1.5.4",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "recharts": "^3.6.0",
@@ -28,7 +39,9 @@
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@types/node": "^20",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "autoprefixer": "^10.4.23",
@@ -36,6 +49,11 @@
     "eslint-config-next": "16.1.2",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.19",
-    "typescript": "^5"
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "wrangler": "^4.177.0"
+  },
+  "engines": {
+    "node": ">=22.15"
   }
 }

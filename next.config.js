@@ -1,14 +1,21 @@
-// The plans that customers can ask for online (cloudflare/README.md). With none, the Login button stays hidden.
-// eslint-disable-next-line @typescript-eslint/no-require-imports -- this file is CommonJS
-const openPlans = process.env.ALL_PLANS_OPEN === '1' ? ['card', 'income'] : require('./lib/portal/open-plans.json');
 // Cloudflare serves the pages as ready-made files (npm run build:cloudflare).
 const forCloudflare = process.env.SITE_HOST === 'cloudflare';
+
+/**
+ * The plans that customers can ask for online (cloudflare/README.md). With none, the Login button stays hidden.
+ * The portal's records are only on Cloudflare, so a copy of the site anywhere else never shows it.
+ */
+function findOpenPlans() {
+    if (process.env.ALL_PLANS_OPEN === '1') return ['card', 'income'];
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- this file is CommonJS
+    return forCloudflare ? require('./lib/portal/open-plans.json') : [];
+}
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     ...(forCloudflare && { output: 'export' }),
     env: {
-        NEXT_PUBLIC_OPEN_PLANS: openPlans.join(','),
+        NEXT_PUBLIC_OPEN_PLANS: findOpenPlans().join(','),
     },
     images: {
         unoptimized: forCloudflare,

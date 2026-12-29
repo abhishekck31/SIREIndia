@@ -20,7 +20,7 @@ A push to the branch builds and deploys that site by itself.
 
 ## Go live
 
-1. **Worker:** in Cloudflare, **Workers & Pages > Create application > From Git repository**, choose this repository, and enter the real site's name and commands from the table.
+1. **Worker:** in Cloudflare, **Workers & Pages > Create application > From Git repository**, choose this repository, and enter the real site's name and commands from the table. If no build starts, open **Settings > Builds > Manage** and give Cloudflare's GitHub app access to this repository.
 2. **Settings > Variables and Secrets of the Worker:** add these as secrets. Never write them in this repository, because it is public.
 
    | Name | What it is |

@@ -1,0 +1,7 @@
+
+# Added while the portal is closed (no PORTAL_OPEN): its customer pages go home. The office's pages stay, to set it up.
+/login / 302
+/create-account / 302
+/change-password / 302
+/dashboard / 302
+/dashboard/* / 302

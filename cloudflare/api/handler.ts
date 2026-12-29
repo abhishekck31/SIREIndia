@@ -154,6 +154,8 @@ async function changePassword(visit: Visit) {
 }
 
 async function requestAccount(visit: Visit) {
+    const office = await first("SELECT id FROM accounts WHERE role = 'admin'");
+    if (!office) throw new ApiError("Online accounts aren't open yet. Please call SIRE India.", 403); // No one could answer.
     const data = await visit.json();
     if (data.website) return DONE; // A hidden box that only a spam program fills in.
     const { kind, amount } = services.cleanPlan(data.plan, data.amount);

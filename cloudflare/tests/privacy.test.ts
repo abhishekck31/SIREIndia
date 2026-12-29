@@ -223,3 +223,10 @@ test("on the test address, anyone can open the made-up people without a password
     assert.equal((await visitor.get("admin/payments")).waiting.length, 1);
     await visitor.post("demo/open", { who: "constructor" }, 404);
 });
+
+test("no one can ask for an account before the office has a login", async () => {
+    await emptyDatabase();
+    const visitor = new Visitor();
+    await visitor.post("requests", { name: "Ramesh K.", mobile: "9999999999", plan: "card", amount: 5000 }, 403);
+    assert.equal(await count("requests"), 0);
+});

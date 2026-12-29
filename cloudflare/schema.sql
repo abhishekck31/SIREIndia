@@ -2,6 +2,18 @@
 -- Safe to run again: it only adds what is missing.
 -- Days are "2027-01-05" in India time. Moments are UTC, such as "2027-01-05T05:00:00.000Z".
 
+-- An employee or partner who brings customers, with their own referral code. Of the Aadhaar card that the
+-- office checks, only the last four digits are kept.
+CREATE TABLE IF NOT EXISTS partners (
+    id INTEGER PRIMARY KEY,
+    code TEXT NOT NULL UNIQUE,
+    kind TEXT NOT NULL CHECK (kind IN ('employee', 'partner')),
+    name TEXT NOT NULL,
+    mobile TEXT NOT NULL UNIQUE,
+    aadhaar_last4 TEXT NOT NULL CHECK (length(aadhaar_last4) = 4),
+    created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS accounts (
     id INTEGER PRIMARY KEY,
     login_id TEXT NOT NULL UNIQUE,
@@ -10,9 +22,11 @@ CREATE TABLE IF NOT EXISTS accounts (
     mobile TEXT NOT NULL DEFAULT '',
     password TEXT NOT NULL,                       -- scrypt hash, never the password itself
     must_change_password INTEGER NOT NULL DEFAULT 0,
-    created_at TEXT NOT NULL
+    created_at TEXT NOT NULL,
+    partner_id INTEGER REFERENCES partners (id)   -- who brought this customer
 );
 CREATE INDEX IF NOT EXISTS accounts_mobile ON accounts (mobile);
+CREATE INDEX IF NOT EXISTS accounts_partner ON accounts (partner_id);
 
 CREATE TABLE IF NOT EXISTS sessions (
     token_hash TEXT PRIMARY KEY,                  -- the cookie itself is never stored
@@ -42,7 +56,8 @@ CREATE TABLE IF NOT EXISTS requests (
     account_id INTEGER REFERENCES accounts (id),
     status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'approved', 'rejected')),
     created_at TEXT NOT NULL,
-    decided_at TEXT
+    decided_at TEXT,
+    partner_id INTEGER REFERENCES partners (id)   -- whose referral code came with it
 );
 CREATE INDEX IF NOT EXISTS requests_status ON requests (status);
 CREATE INDEX IF NOT EXISTS requests_account ON requests (account_id);

@@ -12,7 +12,7 @@ import { post, useAction } from "@/lib/portal/api";
 import { OPEN_PLANS } from "@/lib/portal/openPlans";
 
 export default function CreateAccountPage() {
-    const [person, setPerson] = useState({ name: "", mobile: "", website: "" });
+    const [person, setPerson] = useState({ name: "", mobile: "", referral: "", website: "" });
     const [choice, setChoice] = useState<PlanChoice>({ plan: OPEN_PLANS[0] ?? "card", amount: "" });
     const [sent, setSent] = useState(false);
     const { busy, error, run } = useAction();
@@ -44,6 +44,10 @@ export default function CreateAccountPage() {
                             <Field label="Mobile Number" name="mobile" type="tel" value={person.mobile} onChange={type} maxLength={20} autoComplete="tel" placeholder="+91 99999 99999" />
                         </div>
                         <PlanPicker value={choice} onChange={setChoice} />
+                        <Field
+                            label="Referral Code (Optional)" name="referral" value={person.referral} onChange={type} required={false} maxLength={20}
+                            autoComplete="off" autoCapitalize="characters" hint="If someone from SIRE India gave you a code, type it here."
+                        />
                         {/* Hidden from people. Only a spam program fills it in. */}
                         <input name="website" value={person.website} onChange={type} tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
                         <Problem>{error}</Problem>

@@ -27,10 +27,10 @@ test("customers see only their own records", async () => {
 test("every admin address refuses customers and visitors", async () => {
     const { visitor, loginId } = await customer();
     const proof = await visitor.pay((await visitor.months())[0].id);
-    const gets = ["requests", "payments", `payments/${proof}`, "customers", `customers/${loginId}`, "payouts"];
+    const gets = ["requests", "payments", `payments/${proof}`, "customers", `customers/${loginId}`, "payouts", "partners", "partners/1"];
     const posts = [
         "requests/1/approve", "requests/1/reject", `payments/${proof}/accept`, `payments/${proof}/reject`, `payments/${proof}/undo`,
-        `customers/${loginId}/bank`, `customers/${loginId}/password`, "payouts/1/paid", "payouts/1/undo", "pay/1",
+        `customers/${loginId}/bank`, `customers/${loginId}/password`, `customers/${loginId}/referrer`, "partners", "partners/1", "payouts/1/paid", "payouts/1/undo", "pay/1",
     ];
     for (const who of [visitor, new Visitor()]) {
         for (const path of gets) await who.get(`admin/${path}`, 401);

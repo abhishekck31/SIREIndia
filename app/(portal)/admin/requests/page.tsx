@@ -4,7 +4,7 @@ import { useState } from "react";
 import { AdminShell } from "@/components/portal/AdminShell";
 import { LoginDetailsDialog } from "@/components/portal/AdminDialogs";
 import { BigButton, Cell, DarkTable, Field, Loading, Modal, Note, PillButton, Problem, SelectField } from "@/components/portal/ui";
-import { post, useAction, useApi, type Person, type PlanKind } from "@/lib/portal/api";
+import { post, useAction, useApi, type Person, type PlanKind, type Referrer } from "@/lib/portal/api";
 import { formatMobile, formatTime, PLAN_NAME } from "@/lib/portal/format";
 import { formatINR } from "@/lib/formatCurrency";
 
@@ -16,6 +16,7 @@ interface PlanRequest {
     amount: number;
     sentAt: string;
     customer: Person | null;
+    referredBy: Referrer | null;
     sameMobile: Person[];
 }
 
@@ -35,7 +36,7 @@ export default function RequestsPage() {
             {!data ? <Loading error={error} retry={reload} /> : (
                 <DarkTable
                     title="Waiting for approval" badge={`${count} new ${count === 1 ? "request" : "requests"}`}
-                    head={["Name", "Mobile Number", "Plan", ">Amount", "Sent", ""]}
+                    head={["Name", "Mobile Number", "Plan", ">Amount", "Came Through", "Sent", ""]}
                     empty={!count && "No new requests. When someone fills in Create Account, they show here."}
                 >
                     {data.requests.map((request) => (
@@ -47,6 +48,7 @@ export default function RequestsPage() {
                             <Cell mono>{formatMobile(request.mobile)}</Cell>
                             <Cell>{PLAN_NAME[request.kind]}</Cell>
                             <Cell mono right>{formatINR(request.amount)}{request.kind === "card" && <span className="block text-xs font-normal text-stone-400">a month</span>}</Cell>
+                            <Cell>{request.referredBy && <>{request.referredBy.name}<span className="block font-mono text-xs text-amber-500">{request.referredBy.code}</span></>}</Cell>
                             <Cell>{formatTime(request.sentAt)}</Cell>
                             <Cell><PillButton green onClick={() => setOpen(request)}>Approve</PillButton></Cell>
                         </tr>

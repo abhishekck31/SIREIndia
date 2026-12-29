@@ -15,10 +15,12 @@ declare namespace Cloudflare {
         PAYOUT_START_MONTHS?: string;
         PAYOUT_EARLY_DAYS?: string;
         NEW_PASSWORD_AT_FIRST_LOGIN?: string;
-        /** Only on the test address: pretend it is this moment, and allow made-up customers. */
+        /** Only on the test address: pretend it is this moment, allow made-up customers and open every plan. */
         DEMO_NOW?: string;
         /** Only in the automatic tests on a computer: a request may bring its own time and settings. */
         TESTING?: string;
+        /** Only in the automatic tests: the plans that are open, in place of open-plans.json. */
+        OPEN_PLANS?: string;
     }
 }
 

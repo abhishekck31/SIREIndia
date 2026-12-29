@@ -185,8 +185,8 @@ export async function resetPassword(admin: Account, customer: Account): Promise<
 export async function saveBank(actor: Account, customer: Account, details: { holder: string; bankName: string; number: string; ifsc: string }) {
     const number = details.number.replace(/\s/g, "");
     const ifsc = details.ifsc.replace(/\s/g, "").toUpperCase();
-    if (!/^\d{6,20}$/.test(number)) throw new ApiError("Please check the account number.", 400, "number");
-    if (!/^[A-Z]{4}0[A-Z0-9]{6}$/.test(ifsc)) {
+    if (!rules.ACCOUNT_NUMBER.test(number)) throw new ApiError("Please check the account number.", 400, "number");
+    if (!rules.IFSC.test(ifsc)) {
         throw new ApiError("Please check the IFSC code. It has 11 letters and numbers.", 400, "ifsc");
     }
     const statements: Statement[] = [

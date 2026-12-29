@@ -8,6 +8,7 @@ import { PlanPicker, type PlanChoice } from "@/components/portal/PlanPicker";
 import { BigButton, Loading, Modal, Note, Problem, TextButton } from "@/components/portal/ui";
 import { post, useAction, useApi, type Bank, type Person, type Plan, type PlanKind } from "@/lib/portal/api";
 import { firstName, formatDay, PLAN_NAME } from "@/lib/portal/format";
+import { OPEN_PLANS } from "@/lib/portal/openPlans";
 import { formatINR } from "@/lib/formatCurrency";
 
 interface Dashboard {
@@ -61,14 +62,14 @@ export default function DashboardPage() {
                 </div>
             ))}
 
-            <p className="text-center"><TextButton onClick={() => setAdding(true)}>Ask for another plan</TextButton></p>
+            {OPEN_PLANS.length > 0 && <p className="text-center"><TextButton onClick={() => setAdding(true)}>Ask for another plan</TextButton></p>}
             {adding && <AnotherPlan close={() => setAdding(false)} done={() => { setAdding(false); reload(); }} />}
         </CustomerShell>
     );
 }
 
 function AnotherPlan({ close, done }: { close: () => void; done: () => void }) {
-    const [choice, setChoice] = useState<PlanChoice>({ plan: "income", amount: "" });
+    const [choice, setChoice] = useState<PlanChoice>({ plan: OPEN_PLANS.at(-1) ?? "card", amount: "" });
     const { busy, error, run } = useAction();
     const submit = (e: React.FormEvent) => {
         e.preventDefault();

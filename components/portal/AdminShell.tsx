@@ -12,6 +12,7 @@ const TABS = [
     { name: "Payments", href: "/admin/payments" },
     { name: "Customers", href: "/admin/customers" },
     { name: "Payouts Due", href: "/admin/payouts" },
+    { name: "Pay Details", href: "/admin/pay-details" },
 ];
 
 export function AdminShell({ title, note, side, children }: { title?: string; note?: ReactNode; side?: ReactNode; children: ReactNode }) {

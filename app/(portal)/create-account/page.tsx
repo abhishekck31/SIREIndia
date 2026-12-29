@@ -9,10 +9,11 @@ import { AuthCard } from "@/components/portal/AuthCard";
 import { PlanPicker, type PlanChoice } from "@/components/portal/PlanPicker";
 import { BigButton, Field, Problem } from "@/components/portal/ui";
 import { post, useAction } from "@/lib/portal/api";
+import { OPEN_PLANS } from "@/lib/portal/openPlans";
 
 export default function CreateAccountPage() {
     const [person, setPerson] = useState({ name: "", mobile: "", website: "" });
-    const [choice, setChoice] = useState<PlanChoice>({ plan: "card", amount: "" });
+    const [choice, setChoice] = useState<PlanChoice>({ plan: OPEN_PLANS[0] ?? "card", amount: "" });
     const [sent, setSent] = useState(false);
     const { busy, error, run } = useAction();
 

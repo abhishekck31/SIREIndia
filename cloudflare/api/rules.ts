@@ -7,6 +7,9 @@ import { config } from "./config";
 
 export const AMOUNTS: Record<PlanKind, number[]> = { card: card.MONTHLY_AMOUNTS, income: income.INVESTMENT_AMOUNTS };
 export const PLAN_NAME: Record<PlanKind, string> = { card: "Card Scheme", income: "Monthly Income Plan" };
+/** What an Indian bank account number and IFSC code look like. */
+export const ACCOUNT_NUMBER = /^\d{6,20}$/;
+export const IFSC = /^[A-Z]{4}0[A-Z0-9]{6}$/;
 export const INCOME_MONTHS = income.DURATION_MONTHS;
 
 /** The time that records carry. It is another moment only on the test address (DEMO_NOW) and in tests. */

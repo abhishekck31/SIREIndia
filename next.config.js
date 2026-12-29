@@ -1,5 +1,6 @@
-// The customer portal (cloudflare/README.md) is open when this is set. Until then the Login button stays hidden.
-const portalOpen = process.env.PORTAL_OPEN === '1';
+// The plans that customers can ask for online (cloudflare/README.md). With none, the Login button stays hidden.
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- this file is CommonJS
+const openPlans = process.env.ALL_PLANS_OPEN === '1' ? ['card', 'income'] : require('./lib/portal/open-plans.json');
 // Cloudflare serves the pages as ready-made files (npm run build:cloudflare).
 const forCloudflare = process.env.SITE_HOST === 'cloudflare';
 
@@ -7,7 +8,7 @@ const forCloudflare = process.env.SITE_HOST === 'cloudflare';
 const nextConfig = {
     ...(forCloudflare && { output: 'export' }),
     env: {
-        NEXT_PUBLIC_PORTAL_OPEN: portalOpen ? '1' : '',
+        NEXT_PUBLIC_OPEN_PLANS: openPlans.join(','),
     },
     images: {
         unoptimized: forCloudflare,

@@ -44,7 +44,7 @@ function Pay({ id, pay }: { id: string; pay: Pay }) {
     return (
         <>
             <section className="bg-white rounded-[2rem] shadow-sm p-6 md:px-10">
-                <MethodPicker methods={methods} value={method} onChange={setMethod} />
+                <MethodPicker question="How Are You Paying?" methods={methods} value={method} onChange={setMethod} />
             </section>
             {online && !pay.payTo ? (
                 <Note>SIRE India hasn&apos;t added its payment details here yet. Please don&apos;t send money now. Contact the office first.</Note>

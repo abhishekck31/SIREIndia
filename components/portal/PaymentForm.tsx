@@ -18,20 +18,21 @@ const PICTURE: Record<PaymentMethod, { label: string; add: string }> = {
 };
 
 /** UPI or bank transfer, cash, or cheque. */
-export function MethodPicker({ methods, value, onChange }: {
+export function MethodPicker({ question = "Paid By", methods, value, onChange }: {
+    question?: string;
     methods: PaymentMethod[];
     value: PaymentMethod;
     onChange: (method: PaymentMethod) => void;
 }) {
     return (
         <fieldset>
-            <legend className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-2">Paid By</legend>
+            <legend className="text-xs font-bold uppercase tracking-widest text-neutral-500 mb-2">{question}</legend>
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 {methods.map((method) => (
                     <label
                         key={method}
                         className={cn(
-                            "flex items-center justify-center min-h-14 px-2 rounded-xl border bg-white text-center font-semibold cursor-pointer focus-within:ring-2 focus-within:ring-orange-600",
+                            "flex items-center justify-center min-h-14 px-2 rounded-xl border bg-white text-center font-semibold cursor-pointer has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2",
                             value === method ? "border-orange-600 bg-orange-50 ring-1 ring-orange-600" : "border-neutral-200",
                         )}
                     >

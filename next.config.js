@@ -18,24 +18,17 @@ const nextConfig = {
             },
         ],
     },
-    // On Cloudflare, cloudflare/_redirects and cloudflare/_headers do the same.
+    // On Cloudflare, cloudflare/_redirects sends the old plan pages on.
     ...(!forCloudflare && {
-        // The plan pages now live as sections on the homepage.
         async redirects() {
+            const portal = ['/login', '/create-account', '/change-password', '/dashboard/:path*', '/admin/:path*'];
             return [
+                // The plan pages now live as sections on the homepage.
                 { source: '/investment-plans', destination: '/#investment-plans', permanent: false },
                 { source: '/card-scheme', destination: '/#card-scheme', permanent: false },
+                // The portal's records are only on Cloudflare, so its pages can't work anywhere else.
+                ...portal.map((source) => ({ source, destination: '/', permanent: false })),
             ];
-        },
-        // Other sites may not show the portal's pages inside their own.
-        async headers() {
-            return ['/login', '/create-account', '/change-password', '/dashboard/:path*', '/admin/:path*'].map((source) => ({
-                source,
-                headers: [
-                    { key: 'X-Frame-Options', value: 'DENY' },
-                    { key: 'Referrer-Policy', value: 'same-origin' },
-                ],
-            }));
         },
     }),
 };

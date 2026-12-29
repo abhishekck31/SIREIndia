@@ -30,7 +30,7 @@ A push to the branch builds and deploys that site by itself.
    | `SETUP_CODE` | a code of 12 or more characters that you make up, for the next step |
 
 3. **`/admin/setup`:** make a login for each person in the office with the setup code, so the history shows who did what. Then remove `SETUP_CODE` in Cloudflare. For a forgotten office password, add a new code and do this again.
-4. **Settings > Build:** add the build variable `PORTAL_OPEN` = `1`. The Login button appears on the site only then.
+4. **Settings > Build:** add the build variable `PORTAL_OPEN` = `1`. Then build again. The Login button appears only then; until then, the customer pages go to the home page.
 
 ## Backup
 

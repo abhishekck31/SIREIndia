@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Upload } from "lucide-react";
 import { withAddressId } from "@/components/portal/AddressId";
 import { CustomerShell } from "@/components/portal/CustomerShell";
-import { BigButton, CopyRow, Field, Label, Loading, Note, Problem } from "@/components/portal/ui";
-import { ApiError, post, useAction, useApi, type Person, type PlanKind } from "@/lib/portal/api";
+import { isOnline, MethodPicker, PaymentForm } from "@/components/portal/PaymentForm";
+import { CopyRow, Loading, Note } from "@/components/portal/ui";
+import { useApi, type PaymentMethod, type Person, type PlanKind } from "@/lib/portal/api";
 import { formatAccountNumber, formatDay } from "@/lib/portal/format";
-import { shrinkImage } from "@/lib/portal/shrinkImage";
+import { methodsFor } from "@/lib/portal/methods";
 import { formatINR } from "@/lib/formatCurrency";
 
 interface Pay {
@@ -22,6 +22,8 @@ interface Pay {
         | { type: "upi"; upiId: string; name: string; link: string; qr: string }
         | { type: "bank"; holder: string; bankName: string; number: string; ifsc: string }
         | null;
+    /** Whom to write a cheque to. Empty until the office has added it. */
+    chequeName: string;
 }
 
 export default withAddressId(function PayPage({ id }) {
@@ -29,17 +31,50 @@ export default withAddressId(function PayPage({ id }) {
     return (
         <CustomerShell name={data?.customer.name ?? "My Account"}>
             <Link href="/dashboard" className="text-sm font-bold text-neutral-600 hover:text-orange-600">← My Dashboard</Link>
-            {!data ? <Loading error={error} retry={reload} /> : !data.payTo ? (
-                <div className="max-w-xl mx-auto py-16"><Note>SIRE India hasn&apos;t added its payment details here yet. Please don&apos;t pay now. Contact the office first.</Note></div>
-            ) : (
-                <div className="grid grid-cols-1 lg:grid-cols-[5fr_6fr] gap-6 items-start">
-                    <PayTo pay={data} payTo={data.payTo} />
-                    <ProofForm id={id} />
-                </div>
-            )}
+            {data ? <Pay key={id} id={id} pay={data} /> : <Loading error={error} retry={reload} />}
         </CustomerShell>
     );
 });
+
+function Pay({ id, pay }: { id: string; pay: Pay }) {
+    const router = useRouter();
+    const methods = methodsFor(pay.kind);
+    const [method, setMethod] = useState<PaymentMethod>(methods[0]);
+    const online = isOnline(method);
+    return (
+        <>
+            <section className="bg-white rounded-[2rem] shadow-sm p-6 md:px-10">
+                <MethodPicker methods={methods} value={method} onChange={setMethod} />
+            </section>
+            {online && !pay.payTo ? (
+                <Note>SIRE India hasn&apos;t added its payment details here yet. Please don&apos;t send money now. Contact the office first.</Note>
+            ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-[5fr_6fr] gap-6 items-start">
+                    {online && pay.payTo ? <PayTo pay={pay} payTo={pay.payTo} /> : <PayAtOffice pay={pay} cheque={method === "cheque"} />}
+                    <Step number={2} title={online ? "Send Payment Proof" : "Tell the Office"}>
+                        <div className="mt-4">
+                            <PaymentForm key={online ? "online" : method} path={`pay/${id}`} method={method} button="Submit" done={() => router.replace("/dashboard")} />
+                        </div>
+                    </Step>
+                </div>
+            )}
+        </>
+    );
+}
+
+function PayAtOffice({ pay, cheque }: { pay: Pay; cheque: boolean }) {
+    return (
+        <Step number={1} title={<>{cheque ? "Give a Cheque for" : "Give"} <Amount of={pay.amount} />{!cheque && " in Cash"}</>}>
+            <p className="text-neutral-600 mb-4">{pay.kind === "card" ? `Month ${pay.month}, due ${formatDay(pay.dueOn)}` : "Only once, for your Monthly Income Plan"}</p>
+            {cheque && pay.chequeName && (
+                <div className="border border-neutral-200 rounded-2xl px-5 mb-4"><CopyRow label="Write the Cheque to" value={pay.chequeName} /></div>
+            )}
+            <Note>{cheque ? "Give the cheque to the SIRE India office, then fill in Step 2." : "Give the money to the SIRE India office and ask for a receipt, then fill in Step 2."}</Note>
+        </Step>
+    );
+}
+
+const Amount = ({ of }: { of: number }) => <span className="font-sans font-extrabold">{formatINR(of)}</span>;
 
 function Step({ number, title, children }: { number: number; title: React.ReactNode; children: React.ReactNode }) {
     return (
@@ -52,7 +87,7 @@ function Step({ number, title, children }: { number: number; title: React.ReactN
 }
 
 function PayTo({ pay, payTo }: { pay: Pay; payTo: NonNullable<Pay["payTo"]> }) {
-    const amount = <span className="font-sans font-extrabold">{formatINR(pay.amount)}</span>;
+    const amount = <Amount of={pay.amount} />;
     if (payTo.type === "bank") {
         return (
             <Step number={1} title={<>Send {amount}</>}>
@@ -77,58 +112,6 @@ function PayTo({ pay, payTo }: { pay: Pay; payTo: NonNullable<Pay["payTo"]> }) {
                 <CopyRow label="UPI ID" value={payTo.upiId} />
             </div>
             <p className="mt-3 text-sm text-neutral-500">Check that your UPI app shows <b>{payTo.name}</b> before you pay.</p>
-        </Step>
-    );
-}
-
-function ProofForm({ id }: { id: string }) {
-    const router = useRouter();
-    const [file, setFile] = useState<File | null>(null);
-    const [preview, setPreview] = useState("");
-    const [transactionId, setTransactionId] = useState("");
-    const { busy, error, run } = useAction();
-
-    useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
-
-    const choose = (chosen: File | undefined) => {
-        if (!chosen) return;
-        setFile(chosen);
-        setPreview(URL.createObjectURL(chosen));
-    };
-    const submit = (e: React.FormEvent) => {
-        e.preventDefault();
-        run(async () => {
-            if (!file) throw new ApiError("Please add the payment screenshot.", 400);
-            const form = new FormData();
-            form.set("transactionId", transactionId);
-            form.set("screenshot", await shrinkImage(file), "screenshot.jpg");
-            await post(`pay/${id}`, form);
-            router.replace("/dashboard");
-        });
-    };
-
-    return (
-        <Step number={2} title="Send Payment Proof">
-            <form onSubmit={submit} className="space-y-6 mt-4">
-                <div>
-                    <Label htmlFor="screenshot">Payment Screenshot</Label>
-                    <label htmlFor="screenshot" className="flex flex-col items-center justify-center gap-2 h-56 rounded-2xl border-2 border-dashed border-stone-300 hover:border-orange-500 bg-white cursor-pointer overflow-hidden focus-within:border-orange-500">
-                        {preview ? (
-                            // eslint-disable-next-line @next/next/no-img-element -- a file on the customer's own phone
-                            <img src={preview} alt="The screenshot you chose" className="h-full w-full object-contain" />
-                        ) : (
-                            <><Upload className="h-10 w-10 text-orange-600" aria-hidden /><span className="font-semibold">Upload Screenshot</span></>
-                        )}
-                        <input id="screenshot" type="file" accept="image/*" className="sr-only" onChange={(e) => choose(e.target.files?.[0])} />
-                    </label>
-                </div>
-                <Field
-                    label="Transaction ID / UTR Number" value={transactionId} onChange={(e) => setTransactionId(e.target.value)}
-                    placeholder="Enter the transaction ID" autoComplete="off" maxLength={50}
-                />
-                <Problem>{error}</Problem>
-                <BigButton color="orange" busy={busy}>Submit</BigButton>
-            </form>
         </Step>
     );
 }

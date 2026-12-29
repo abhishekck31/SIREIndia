@@ -1,6 +1,7 @@
 /** What the portal's API answers. Used by the pages and by the API itself (cloudflare/api). */
 
 export type PlanKind = "card" | "income";
+export type PaymentMethod = "upi" | "bank" | "cash" | "cheque";
 
 export interface Person {
     id: string;
@@ -21,6 +22,8 @@ export interface Instalment {
     dueOn: string | null;
     status: InstalmentStatus;
     canPay: boolean;
+    /** How it was paid, once a payment is waiting for a check or done. */
+    method: PaymentMethod | null;
     transactionId: string;
     proofId: number | null;
     reason: string;
@@ -61,7 +64,11 @@ export interface Proof {
     month: number;
     dueOn: string | null;
     amount: number;
+    method: PaymentMethod;
+    /** The cheque number for a cheque, empty for cash. */
     transactionId: string;
+    byOffice: boolean;
+    hasPicture: boolean;
     status: "pending" | "accepted" | "rejected";
     reason: string;
     sentAt: string;

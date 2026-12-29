@@ -4,7 +4,7 @@ The whole website runs on Cloudflare's free plan, with the customer login, Card 
 
 - **Pages:** ready-made files that `npm run build:cloudflare` puts in `out`. Cloudflare serves them by itself.
 - **Portal API:** `worker.ts` and `api/`, for everything under `/api/portal/`.
-- **Records and screenshots:** a D1 database. `schema.sql` holds the tables.
+- **Records and screenshots:** a D1 database. `schema.sql` holds the tables. When the tables change, the file in `changes/` for that day runs once on each database, before the push, in **D1 > the database > Console**.
 
 The site never moves money. It keeps a record of payments that people make with their own UPI app or bank.
 
@@ -68,6 +68,7 @@ Open http://localhost:8787/api/portal/demo to add made-up customers, and to open
 | --- | --- | --- |
 | Day that Card Scheme payments fall due | the 5th; the office can pick another first date for each customer | `CARD_DUE_DAY` |
 | Late payment | shows as Overdue, no charge, can still be paid | no setting yet |
+| Cash or a cheque | the customer or the office writes it down with a label; a cheque needs its number, a picture is optional; it counts only after the office marks it done | `/dashboard/pay` and the customer's page in the office |
 | Wrong payment | the office sends it back with a reason, the customer sends new proof | `/admin/payments` |
 | First Monthly Income Plan payout | one month after the money is received, then the same day every month | `PAYOUT_START_MONTHS` |
 | Marking a payout early | from 3 days before its date | `PAYOUT_EARLY_DAYS` |

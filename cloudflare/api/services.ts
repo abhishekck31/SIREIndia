@@ -7,7 +7,8 @@
  */
 
 import { Buffer } from "node:buffer";
-import type { PlanKind } from "../../lib/portal/types";
+import { METHOD_NAME, methodsFor, ONLINE_METHOD } from "../../lib/portal/methods";
+import type { PaymentMethod, PlanKind } from "../../lib/portal/types";
 import { ApiError, alreadyChanged, notFound } from "./errors";
 import { config } from "./config";
 import { hashPassword, newPassword } from "./passwords";
@@ -44,6 +45,25 @@ export function cleanTransactionId(raw: string): string {
         throw new ApiError("Please check the transaction ID. It has only letters and numbers.", 400, "transactionId");
     }
     return value;
+}
+
+/** How a payment was made, and its transaction ID or cheque number. */
+export interface PaidWith {
+    method: PaymentMethod;
+    transactionId: string;
+}
+
+/** Someone who doesn't say how they paid sent a payment screenshot, so it gets the plan's own label. */
+export function cleanPaidWith(kind: PlanKind, rawMethod: string, rawId: string): PaidWith {
+    const method = methodsFor(kind).find((one) => one === (rawMethod || ONLINE_METHOD[kind]));
+    if (!method) throw new ApiError("Please choose how it was paid.", 400, "method");
+    if (method === "cash") return { method, transactionId: "" };
+    if (method !== "cheque") return { method, transactionId: cleanTransactionId(rawId) };
+    const transactionId = rawId.replace(/\s/g, "");
+    if (!/^\d{6}$/.test(transactionId)) {
+        throw new ApiError("Please check the cheque number. It has 6 digits.", 400, "transactionId");
+    }
+    return { method, transactionId };
 }
 
 export function cleanPlan(kind: unknown, amount: unknown): { kind: PlanKind; amount: number } {
@@ -214,15 +234,29 @@ function label(kind: PlanKind, item: Pick<InstalmentRow, "number" | "amount">): 
     return `${rules.PLAN_NAME[kind]}${kind === "card" ? ` Month ${item.number}` : ""}, ${rupees(item.amount)}`;
 }
 
-export async function sendProof(customer: Account, kind: PlanKind, item: InstalmentRow, transactionId: string, image: Uint8Array) {
-    const id = cleanTransactionId(transactionId);
-    await run(
+/** "Cash", "Cheque 000123" or "UPI ID 123456789012" */
+const paidWith = ({ method, transactionId }: PaidWith) =>
+    [METHOD_NAME[method], method !== "cheque" && transactionId && "ID", transactionId].filter(Boolean).join(" ");
+const proofPaidWith = (proof: ProofRow) => paidWith({ method: proof.method, transactionId: proof.transaction_id });
+
+/** Writes down a payment, from the customer or from the office. It counts only after an admin has checked it. */
+export async function sendProof(actor: Account, customerId: number, kind: PlanKind, item: InstalmentRow, paid: PaidWith, image: Uint8Array | null) {
+    const byOffice = actor.role === "admin";
+    const proofId = "(SELECT MAX(id) FROM proofs)";
+    const statements: Statement[] = [
         mustFind("SELECT 1 FROM instalments WHERE id = ? AND status = 'due'", item.id),
         ["UPDATE instalments SET status = 'pending' WHERE id = ?", item.id],
-        ["INSERT INTO proofs (instalment_id, transaction_id, sent_at) VALUES (?, ?, ?)", item.id, id, now()],
-        ["INSERT INTO screenshots (proof_id, image) VALUES ((SELECT MAX(id) FROM proofs), unhex(?))", Buffer.from(image).toString("hex")],
-        history(customer.id, customer.id, `Sent proof for ${label(kind, item)}, ID ${id}`),
+        [
+            "INSERT INTO proofs (instalment_id, method, transaction_id, by_office, sent_at) VALUES (?, ?, ?, ?, ?)",
+            item.id, paid.method, paid.transactionId, byOffice ? 1 : 0, now(),
+        ],
+    ];
+    if (image) statements.push([`INSERT INTO screenshots (proof_id, image) VALUES (${proofId}, unhex(?))`, Buffer.from(image).toString("hex")]);
+    statements.push(
+        history(actor.id, customerId, `${byOffice ? "Added a payment" : "Sent proof"} for ${label(kind, item)}, ${paidWith(paid)}`),
+        [`SELECT ${proofId} AS id`],
     );
+    return ((await run(...statements)).at(-1)![0] as { id: number }).id;
 }
 
 async function proofThatIs(status: ProofRow["status"], proofId: number): Promise<ProofRow> {
@@ -255,14 +289,14 @@ export async function acceptProof(admin: Account, proofId: number, chosenDay: st
         );
         note = `, received ${showDay(receivedOn)}`;
     }
-    await run(...statements, history(admin.id, proof.account_id, `Marked done: ${label(proof.kind, proof)}, ID ${proof.transaction_id}${note}`));
+    await run(...statements, history(admin.id, proof.account_id, `Marked done: ${label(proof.kind, proof)}, ${proofPaidWith(proof)}${note}`));
 }
 
 export async function rejectProof(admin: Account, proofId: number, reason: string): Promise<void> {
     const proof = await proofThatIs("pending", proofId);
     await run(
         ...decideProof(proof, "rejected", "due", reason),
-        history(admin.id, proof.account_id, `Sent back: ${label(proof.kind, proof)}, ID ${proof.transaction_id}. Reason: ${reason}`),
+        history(admin.id, proof.account_id, `Sent back: ${label(proof.kind, proof)}, ${proofPaidWith(proof)}. Reason: ${reason}`),
     );
 }
 

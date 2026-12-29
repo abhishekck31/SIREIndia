@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
 import Link from "next/link";
+import type { PaymentMethod } from "@/lib/portal/api";
+import { METHOD_NAME } from "@/lib/portal/methods";
 import { cn } from "@/lib/utils";
 
 /* Building blocks for the customer and admin pages, in the look of the contact page and ReturnsTable. */
@@ -154,6 +156,19 @@ export function Status({ value, light }: { value: keyof typeof STATUS; light?: b
         </span>
     );
 }
+
+/** How a payment was made, with its transaction ID or cheque number below. */
+export function PaidBy({ method, transactionId }: { method: PaymentMethod | null; transactionId: string }) {
+    if (!method) return <span className="text-stone-500">–</span>;
+    return (
+        <>
+            <span className={cn("rounded-md px-2 py-0.5 text-xs font-bold", onDark[METHOD_COLOR[method]])}>{METHOD_NAME[method]}</span>
+            {transactionId && <span className="block mt-1 font-mono text-xs">{transactionId}</span>}
+        </>
+    );
+}
+
+const METHOD_COLOR = { upi: "sky", bank: "sky", cash: "green", cheque: "amber" } as const;
 
 /* --- Dark table, as in components/common/ReturnsTable.tsx ------------------------------------ */
 

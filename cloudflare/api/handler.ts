@@ -257,38 +257,48 @@ async function dashboard(_: Visit, user: Account) {
     };
 }
 
-async function payable(user: Account, id: number): Promise<{ kind: PlanKind; item: records.InstalmentRow }> {
-    const items = await rows<records.InstalmentRow & { kind: PlanKind }>(
-        `SELECT i.*, p.kind FROM instalments i JOIN plans p ON p.id = i.plan_id
-         WHERE p.account_id = ? AND i.plan_id = (SELECT plan_id FROM instalments WHERE id = ?) ORDER BY i.number`,
-        user.id, id,
+type Payable = records.InstalmentRow & { kind: PlanKind; account_id: number };
+
+/** A payment that can be made now: a customer's own, or anyone's for the office. */
+async function payable(user: Account, id: number): Promise<Payable> {
+    const items = await rows<Payable>(
+        `SELECT i.*, p.kind, p.account_id FROM instalments i JOIN plans p ON p.id = i.plan_id
+         WHERE (p.account_id = ? OR ? = 'admin') AND i.plan_id = (SELECT plan_id FROM instalments WHERE id = ?) ORDER BY i.number`,
+        user.id, user.role, id,
     );
     const item = items.find((one) => one.id === id);
     if (!item) throw notFound();
     if (!records.canPay(item, items)) throw new ApiError("This payment was already sent, or isn't due yet.", 409);
-    return { kind: item.kind, item };
+    return item;
 }
 
 /** Where to send the money. */
 async function pay(_: Visit, user: Account, id: number) {
-    const { kind, item } = await payable(user, id);
+    const item = await payable(user, id);
     return {
         customer: records.person(user),
-        kind,
+        kind: item.kind,
         month: item.number,
         amount: item.amount,
         dueOn: item.due_on,
-        payTo: await payTo(kind, item.amount, item.number, user.login_id),
+        payTo: await payTo(item.kind, item.amount, item.number, user.login_id),
+        chequeName: config().bank.holder,
     };
 }
 
-/** The screenshot and transaction ID. */
+/**
+ * How it was paid, with the transaction ID or cheque number and a picture. Cash and cheques may come
+ * without a picture. Customers send it for themselves, and the office for anyone.
+ */
 async function sendProof(visit: Visit, user: Account, id: number) {
-    const { kind, item } = await payable(user, id);
+    const item = await payable(user, id);
     const form = await visit.request.formData().catch(() => new FormData());
-    const transactionId = services.cleanTransactionId(String(form.get("transactionId") ?? ""));
-    await services.sendProof(user, kind, item, transactionId, await compress(form.get("screenshot")));
-    return DONE;
+    const field = (name: string) => String(form.get(name) ?? "");
+    const paid = services.cleanPaidWith(item.kind, field("method"), field("transactionId"));
+    const picture = form.get("screenshot");
+    const needsPicture = paid.method === "upi" || paid.method === "bank";
+    const image = needsPicture || picture ? await compress(picture) : null;
+    return { proofId: await services.sendProof(user, item.account_id, item.kind, item, paid, image) };
 }
 
 async function saveOwnBank(visit: Visit, user: Account) {
@@ -358,7 +368,9 @@ async function adminPayment(_: Visit, __: Account, id: number) {
     const proof = await records.findProof(id);
     if (!proof) throw notFound();
     const sameId = await rows<records.ProofRow>(
-        `${records.PROOFS} WHERE f.transaction_id = ? AND f.id <> ? AND f.status <> 'rejected'`, proof.transaction_id, id,
+        `${records.PROOFS} WHERE f.transaction_id = ? AND f.transaction_id <> '' AND (f.method = 'cheque') = (? = 'cheque')
+         AND f.id <> ? AND f.status <> 'rejected'`,
+        proof.transaction_id, proof.method, id,
     );
     return {
         payment: records.showProof(proof),
@@ -526,6 +538,7 @@ const ADMIN: Record<string, SignedIn> = {
     "GET admin/requests": adminRequests,
     "POST admin/requests/:id/approve": approveRequest,
     "POST admin/requests/:id/reject": rejectRequest,
+    "POST admin/pay/:id": sendProof,
     "GET admin/payments": adminPayments,
     "GET admin/payments/:id": adminPayment,
     "POST admin/payments/:id/accept": acceptPayment,

@@ -70,21 +70,23 @@ CREATE TABLE IF NOT EXISTS instalments (
     UNIQUE (plan_id, number)
 );
 
--- The transaction ID that a customer sent for an instalment.
+-- A payment that a customer or the office wrote down for an instalment, waiting for an admin's check or decided.
 CREATE TABLE IF NOT EXISTS proofs (
     id INTEGER PRIMARY KEY,
     instalment_id INTEGER NOT NULL REFERENCES instalments (id),
-    transaction_id TEXT NOT NULL,
+    transaction_id TEXT NOT NULL,                 -- the cheque number for a cheque, empty for cash
     status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'rejected')),
     reason TEXT NOT NULL DEFAULT '',
     sent_at TEXT NOT NULL,
-    decided_at TEXT
+    decided_at TEXT,
+    method TEXT NOT NULL DEFAULT 'upi' CHECK (method IN ('upi', 'bank', 'cash', 'cheque')),
+    by_office INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX IF NOT EXISTS proofs_instalment ON proofs (instalment_id);
 CREATE INDEX IF NOT EXISTS proofs_transaction ON proofs (transaction_id);
 CREATE INDEX IF NOT EXISTS proofs_status ON proofs (status, decided_at);
 
--- The screenshots, apart from the proofs so that lists never load them.
+-- The pictures, if there is one, apart from the proofs so that lists never load them.
 CREATE TABLE IF NOT EXISTS screenshots (
     proof_id INTEGER PRIMARY KEY REFERENCES proofs (id),
     image BLOB NOT NULL

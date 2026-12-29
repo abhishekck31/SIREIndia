@@ -1,7 +1,7 @@
 "use client";
 
 import { sum, PayoutTable } from "@/components/portal/PayoutTable";
-import { Cell, DarkTable, PillLink, Problem, Progress, Status, Tile } from "@/components/portal/ui";
+import { Cell, DarkTable, PaidBy, PillLink, Problem, Progress, Status, Tile } from "@/components/portal/ui";
 import type { Bank, Instalment, Plan } from "@/lib/portal/api";
 import { formatDay } from "@/lib/portal/format";
 import { formatINR } from "@/lib/formatCurrency";
@@ -46,14 +46,14 @@ export function CardPlan({ plan }: { plan: Plan }) {
                 </div>
                 <DarkTable
                     title="My Card Scheme" badge={`${plan.instalments.length} monthly payments`}
-                    head={["Month", "Due Date", ">Amount", "Transaction ID", "Status", ""]}
+                    head={["Month", "Due Date", ">Amount", "Paid By", "Status", ""]}
                 >
                     {plan.instalments.map((item) => (
                         <tr key={item.id} className="h-12">
                             <Cell className="font-bold text-white">Month {item.month}</Cell>
                             <Cell mono>{formatDay(item.dueOn)}</Cell>
                             <Cell mono right>{formatINR(item.amount)}</Cell>
-                            <Cell className="font-mono">{item.transactionId}</Cell>
+                            <Cell><PaidBy {...item} /></Cell>
                             <Cell><Status value={item.status} /></Cell>
                             <Cell>{item.canPay ? <PillLink href={payLink(item)}>Pay Now</PillLink> : " "}</Cell>
                         </tr>
@@ -93,13 +93,13 @@ function IncomePlanStart({ plan }: { plan: Plan }) {
             <SentBack plan={plan} />
             <DarkTable
                 title="My Monthly Income Plan" badge="20 monthly payouts"
-                head={["Plan", ">Investment", "Payment", "Transaction ID", "Status", ""]}
+                head={["Plan", ">Investment", "Payment", "Paid By", "Status", ""]}
             >
                 <tr className="h-20">
                     <Cell className="font-bold text-white">Monthly Income Plan</Cell>
                     <Cell mono right className="text-lg">{formatINR(plan.amount)}</Cell>
                     <Cell>Only once</Cell>
-                    <Cell className="font-mono">{payment.transactionId}</Cell>
+                    <Cell><PaidBy {...payment} /></Cell>
                     <Cell><Status value={payment.status} /></Cell>
                     <Cell>{payment.canPay ? <PillLink href={payLink(payment)}>Pay Now</PillLink> : " "}</Cell>
                 </tr>

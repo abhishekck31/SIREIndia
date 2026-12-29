@@ -1,6 +1,6 @@
 /** Made-up customers for the test address, as they would look on 11 February 2027. */
 
-import type { PlanKind } from "../../lib/portal/types";
+import type { PaymentMethod, PlanKind } from "../../lib/portal/types";
 import sampleScreenshot from "../demo/sample-payment.avif";
 import { config } from "./config";
 import { ApiError, notFound } from "./errors";
@@ -19,6 +19,9 @@ const CARD: [name: string, amount: number, paid: number][] = [
 const INCOME: [name: string, amount: number, day: number][] = [
     ["Suma N.", 200000, 11], ["Girish P.", 500000, 5], ["Naveen S.", 1000000, 8], ["Kavitha M.", 100000, 18],
 ];
+
+/** Those who paid the second month at the office. */
+const OTHERWISE: Record<string, PaymentMethod> = { "Lakshmi S.": "cash", "Savitha R.": "cheque" };
 
 /** Who can be opened without a password on the page below. */
 const OPEN: Record<string, { login: string; label: string; page: string }> = {
@@ -55,17 +58,17 @@ export async function addSampleCustomers() {
         return { account, planId, instalments };
     }
 
-    async function pay(customer: Account, kind: PlanKind, item: InstalmentRow, day: string, accept = true) {
+    async function pay(customer: Account, kind: PlanKind, item: InstalmentRow, day: string, accept = true, method?: PaymentMethod) {
         on(day);
-        const transactionId = `SAMPLE${day.replaceAll("-", "")}${customer.login_id.slice(-2)}`;
-        await services.sendProof(customer, kind, item, transactionId, new Uint8Array(sampleScreenshot));
+        const paid = services.cleanPaidWith(kind, method ?? "", method === "cheque" ? "000123" : `SAMPLE${day.replaceAll("-", "")}${customer.login_id.slice(-2)}`);
+        await services.sendProof(method ? admin : customer, customer.id, kind, item, paid, method ? null : new Uint8Array(sampleScreenshot));
         if (accept) await services.acceptProof(admin, await lastId("proofs"), day);
     }
 
     try {
         for (const [name, amount, paid] of CARD) {
             const { account, instalments } = await start(name, "card", amount, date(1, 3));
-            for (let i = 0; i < paid; i++) await pay(account, "card", instalments[i], date(1 + i, 5));
+            for (let i = 0; i < paid; i++) await pay(account, "card", instalments[i], date(1 + i, 5), true, i ? OTHERWISE[name] : undefined);
             if (name === "Basavaraj H.") await pay(account, "card", instalments[1], date(2, 10), false);
         }
         for (const [name, amount, day] of INCOME) {

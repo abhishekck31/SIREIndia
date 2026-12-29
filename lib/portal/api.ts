@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 import type { Me } from "./types";
 
-export type { PlanKind, Person, Me, InstalmentStatus, Instalment, Payout, Plan, Bank, Proof } from "./types";
+export type { PlanKind, PaymentMethod, Person, Me, InstalmentStatus, Instalment, Payout, Plan, Bank, Proof } from "./types";
 
 export class ApiError extends Error {
     constructor(message: string, public status: number, public field?: string) {

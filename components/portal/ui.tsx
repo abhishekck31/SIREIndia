@@ -178,7 +178,7 @@ export function DarkTable({ title, badge, head, children, empty }: {
             {empty ? (
                 <p className="px-6 py-14 text-center text-stone-400">{empty}</p>
             ) : (
-                <div className="overflow-x-auto">
+                <div className="relative overflow-x-auto">
                     <table className="w-full text-left text-sm whitespace-nowrap border-collapse">
                         <thead>
                             <tr className="bg-[#4a6fa5]/20 text-stone-200 divide-x divide-stone-700">
